@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.14
+### Internal
+- Internal fixes and performance improvements.
+
 ## 2026.10.25-2
 ### Fixed
 - A container dragged to another folder no longer shows in both folders until the page is reloaded.
