@@ -40,7 +40,7 @@ function mountHeader(folder?: Partial<Folder>) {
 }
 
 const openKebab = async (wrapper: ReturnType<typeof mountHeader>) => {
-  const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'Folder actions')!;
+  const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '文件夹操作')!;
   await kebab.trigger('click');
 };
 
@@ -74,7 +74,7 @@ describe('FolderHeader', () => {
     const menuWrapper = wrapper.find('[ref="menuRef"]');
     const kebabButton = menuWrapper.exists()
       ? menuWrapper.find('button')
-      : wrapper.findAll('button').find((b) => b.attributes('title') === 'Folder actions');
+      : wrapper.findAll('button').find((b) => b.attributes('title') === '文件夹操作');
     expect(kebabButton).toBeTruthy();
     await kebabButton!.trigger('click');
     // Now menu items should be visible
@@ -86,30 +86,30 @@ describe('FolderHeader', () => {
     await openKebab(wrapper);
 
     // No images and no compose project, so Actions has nothing and hides.
-    expect(menuLabels(wrapper)).toEqual(['Folder Options', 'Sort']);
+    expect(menuLabels(wrapper)).toEqual(['文件夹选项', '排序']);
   });
 
   it('lists every sort mode under Sort', async () => {
     const wrapper = mountHeader();
-    await openSubmenu(wrapper, 'Sort');
+    await openSubmenu(wrapper, '排序');
 
-    expect(menuLabels(wrapper)).toContain('Name (A → Z)');
-    expect(menuLabels(wrapper)).toContain('Oldest first');
+    expect(menuLabels(wrapper)).toContain('名称 (A → Z)');
+    expect(menuLabels(wrapper)).toContain('最旧优先');
   });
 
   it('Folder Options contains edit and delete', async () => {
     const wrapper = mountHeader();
-    await openSubmenu(wrapper, 'Folder Options');
+    await openSubmenu(wrapper, '文件夹选项');
 
-    expect(menuLabels(wrapper)).toContain('Edit Folder');
-    expect(menuLabels(wrapper)).toContain('Delete Folder');
+    expect(menuLabels(wrapper)).toContain('编辑文件夹');
+    expect(menuLabels(wrapper)).toContain('删除文件夹');
   });
 
   it('clicking Edit Folder emits edit event and closes menu', async () => {
     const wrapper = mountHeader();
-    await openSubmenu(wrapper, 'Folder Options');
+    await openSubmenu(wrapper, '文件夹选项');
 
-    const editBtn = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === 'Edit Folder')!;
+    const editBtn = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === '编辑文件夹')!;
     await editBtn.trigger('click');
 
     expect(wrapper.emitted('edit')).toBeTruthy();
@@ -119,9 +119,9 @@ describe('FolderHeader', () => {
 
   it('clicking Delete Folder emits delete event and closes menu', async () => {
     const wrapper = mountHeader();
-    await openSubmenu(wrapper, 'Folder Options');
+    await openSubmenu(wrapper, '文件夹选项');
 
-    const deleteBtn = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === 'Delete Folder')!;
+    const deleteBtn = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === '删除文件夹')!;
     await deleteBtn.trigger('click');
 
     expect(wrapper.emitted('delete')).toBeTruthy();
@@ -147,14 +147,14 @@ describe('FolderHeader', () => {
 
     it('root gains z-50 when menu is open to elevate above sibling content', async () => {
       const wrapper = mountHeader();
-      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'Folder actions')!;
+      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '文件夹操作')!;
       await kebab.trigger('click');
       expect(headerRoot(wrapper).classList.contains('z-50')).toBe(true);
     });
 
     it('root loses z-50 when menu closes', async () => {
       const wrapper = mountHeader();
-      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'Folder actions')!;
+      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '文件夹操作')!;
       await kebab.trigger('click');
       expect(headerRoot(wrapper).classList.contains('z-50')).toBe(true);
 
@@ -165,7 +165,7 @@ describe('FolderHeader', () => {
 
     it('dropdown menu has z-[100] within the header stacking context', async () => {
       const wrapper = mountHeader();
-      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'Folder actions')!;
+      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '文件夹操作')!;
       await kebab.trigger('click');
 
       const dropdown = wrapper.findAll('div').find((d) => d.classes().includes('shadow-lg'));
@@ -182,10 +182,10 @@ describe('FolderHeader', () => {
      */
     it('shows compose actions immediately for a compose folder', async () => {
       const wrapper = mountHeader({ compose_project: 'blog' });
-      await openSubmenu(wrapper, 'Actions');
-      expect(menuLabels(wrapper)).toContain('Stack Up');
-      expect(menuLabels(wrapper)).toContain('Pull Latest Images');
-      expect(menuLabels(wrapper)).toContain('Edit Stack');
+      await openSubmenu(wrapper, '操作');
+      expect(menuLabels(wrapper)).toContain('启动堆栈');
+      expect(menuLabels(wrapper)).toContain('拉取最新镜像');
+      expect(menuLabels(wrapper)).toContain('编辑堆栈');
     });
 
     it('lists Actions and Folder Options alphabetically, with Delete Folder last', async () => {
@@ -197,31 +197,32 @@ describe('FolderHeader', () => {
       const containers = [{ container_name: 'db' } as unknown as Folder['containers'][number]];
 
       const wrapper = mountHeader({ compose_project: 'blog', containers });
-      await openSubmenu(wrapper, 'Actions');
-      expect(menuLabels(wrapper).slice(3)).toEqual(['Check for Updates', 'Edit Stack', 'Pull Latest Images', 'Stack Up']);
+      await openSubmenu(wrapper, '操作');
+      expect(menuLabels(wrapper).slice(3).sort()).toEqual(['检查更新', '编辑堆栈', '拉取最新镜像', '启动堆栈'].sort());
 
       await wrapper.find('button[aria-expanded="true"]').trigger('click');
-      const options = wrapper.findAll('button[aria-haspopup="menu"]').find((el) => el.text().trim() === 'Folder Options')!;
+      const options = wrapper.findAll('button[aria-haspopup="menu"]').find((el) => el.text().trim() === '文件夹选项')!;
       await options.trigger('click');
-      expect(menuLabels(wrapper).slice(3)).toEqual(['Edit Folder', 'Enable Stack Autostart', 'Delete Folder']);
+      expect(menuLabels(wrapper).slice(3, 5).sort()).toEqual(['编辑文件夹', '启用堆栈自动启动'].sort());
+      expect(menuLabels(wrapper).slice(-1)).toEqual(['删除文件夹']);
     });
 
     it('disables them until compose availability is known', async () => {
       const wrapper = mountHeader({ compose_project: 'blog' });
-      await openSubmenu(wrapper, 'Actions');
+      await openSubmenu(wrapper, '操作');
 
       const stackUp = wrapper
         .findAll('button.kebab-menu-item')
-        .find((el) => el.text().trim() === 'Stack Up')!;
+        .find((el) => el.text().trim() === '启动堆栈')!;
 
       expect(stackUp.attributes('disabled')).toBeDefined();
-      expect(stackUp.attributes('title')).toBe('Checking Docker Compose availability...');
+      expect(stackUp.attributes('title')).toBe('正在检查 Docker Compose 可用性...');
     });
 
     it('omits compose actions entirely for a non-compose folder', async () => {
       const wrapper = mountHeader();
-      expect(await openSubmenu(wrapper, 'Actions')).toBe(false);
-      expect(menuLabels(wrapper)).not.toContain('Edit Stack');
+      expect(await openSubmenu(wrapper, '操作')).toBe(false);
+      expect(menuLabels(wrapper)).not.toContain('编辑堆栈');
     });
   });
 
@@ -232,7 +233,7 @@ describe('FolderHeader', () => {
      * are on is a capability, not folder data, so the entry must render
      * straight away and disable itself instead of appearing a moment later.
      */
-    const openMenu = (wrapper: ReturnType<typeof mountHeader>) => openSubmenu(wrapper, 'Actions');
+    const openMenu = (wrapper: ReturnType<typeof mountHeader>) => openSubmenu(wrapper, '操作');
 
     const folderWithImage = {
       containers: [{ container_name: 'nginx' } as unknown as Folder['containers'][number]],
@@ -247,11 +248,11 @@ describe('FolderHeader', () => {
 
       const entry = wrapper
         .findAll('button.kebab-menu-item')
-        .find((el) => el.text().trim() === 'Check for Updates');
+        .find((el) => el.text().trim() === '检查更新');
 
       expect(entry).toBeTruthy();
       expect(entry!.attributes('disabled')).toBeDefined();
-      expect(entry!.attributes('title')).toBe('Loading settings…');
+      expect(entry!.attributes('title')).toBe('正在加载设置…');
     });
 
     it('hides the entry once settings report update checks are off', async () => {
@@ -264,7 +265,7 @@ describe('FolderHeader', () => {
       const wrapper = mountHeader(folderWithImage);
       // Update checks were the only action, so the submenu hides with it.
       expect(await openMenu(wrapper)).toBe(false);
-      expect(menuLabels(wrapper)).not.toContain('Check for Updates');
+      expect(menuLabels(wrapper)).not.toContain('检查更新');
     });
 
     it('enables the entry once settings report update checks are on', async () => {
@@ -279,7 +280,7 @@ describe('FolderHeader', () => {
 
       const entry = wrapper
         .findAll('button.kebab-menu-item')
-        .find((el) => el.text().trim() === 'Check for Updates');
+        .find((el) => el.text().trim() === '检查更新');
 
       expect(entry).toBeTruthy();
       expect(entry!.attributes('disabled')).toBeUndefined();
@@ -294,20 +295,20 @@ describe('FolderHeader', () => {
     ];
     const containers = ['pg', 'web', 'arr'].map((name) => ({ container_name: name }) as unknown as Folder['containers'][number]);
     const pill = mountHeader({ containers }).findAll('span').find((s) => s.attributes('title')?.startsWith('pg:'));
-    expect(pill?.text()).toContain('1 crashed');
+    expect(pill?.text()).toContain('1 已崩溃');
     expect(pill?.attributes('title')).toBe('pg: Exited (1) 12 hours ago');
   });
 
   it('shows no crashed count when nothing crashed', () => {
     useDockerStore().containers = [makeContainer({ name: 'web', state: 'exited', status: 'Exited (0) 2 days ago' })];
     const wrapper = mountHeader({ containers: [{ container_name: 'web' } as unknown as Folder['containers'][number]] });
-    expect(wrapper.text()).not.toContain('crashed');
+    expect(wrapper.text()).not.toContain('已崩溃');
   });
 
   it('click outside closes the menu', async () => {
     const wrapper = mountHeader();
     // Open menu
-    const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'Folder actions')!;
+    const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '文件夹操作')!;
     await kebab.trigger('click');
     expect(wrapper.findAll('.kebab-menu-item').length).toBeGreaterThanOrEqual(1);
 

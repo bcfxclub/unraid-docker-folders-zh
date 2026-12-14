@@ -60,7 +60,7 @@ describe('FolderContainer z-index stacking', () => {
     expect(wrapper.find('.z-50').exists()).toBe(false);
 
     // Open the folder kebab menu
-    const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'Folder actions')!;
+    const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '文件夹操作')!;
     await kebab.trigger('click');
 
     // Now the header root should have z-50
@@ -139,9 +139,9 @@ describe('FolderContainer concurrent action loading', () => {
     expect(spinners.length).toBe(3);
 
     // Verify each card shows the correct action text
-    expect(cards[0].text()).toContain('Stopping...');
-    expect(cards[1].text()).toContain('Stopping...');
-    expect(cards[2].text()).toContain('Starting...');
+    expect(cards[0].text()).toContain('停止中...');
+    expect(cards[1].text()).toContain('停止中...');
+    expect(cards[2].text()).toContain('启动中...');
 
     // Resolve container-1 stop — only its spinner should disappear
     resolveStop1!();
@@ -190,7 +190,7 @@ describe('FolderContainer concurrent action loading', () => {
     card.vm.$emit('resume', 'c1');
     await wrapper.vm.$nextTick();
 
-    expect(card.text()).toContain('Resuming...');
+    expect(card.text()).toContain('恢复中...');
     expect(wrapper.find('.animate-spin').exists()).toBe(true);
 
     resolveResume!();

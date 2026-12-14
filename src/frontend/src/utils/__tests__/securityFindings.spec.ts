@@ -327,15 +327,15 @@ describe('shared folder, different group', () => {
     // The deeper mount is the folder they genuinely share; plex reaches it
     // through its parent.
     expect(detailText(finding)).toContain(
-      '/mnt/user/media/downloads, written as PUID 99, PGID 100, umask 022 assumed',
+      '/mnt/user/media/downloads，写入身份为 PUID 99, PGID 100, umask 022（默认假定）',
     );
-    expect(detailText(finding)).toContain('under a different group');
+    expect(detailText(finding)).toContain('属于不同的组');
   });
 
   it('fires on both containers, from each side', () => {
     const writers = writersOf(plex, sab);
     expect(detailText(sharedFinding(sab, writers)!)).toContain(
-      '/mnt/user/media/downloads, written as PUID 1000, PGID 1000, umask 022 assumed',
+      '/mnt/user/media/downloads，写入身份为 PUID 1000, PGID 1000, umask 022（默认假定）',
     );
   });
 
@@ -361,10 +361,10 @@ describe('shared folder, different group', () => {
     // "PGID 100" is allowed as a detected identity, so the directives are the
     // phrases that told the user to go and set one.
     const words = `${finding.fix} ${detailText(finding)}`;
-    for (const directive of ['UMASK=002', 'Set UMASK', 'Give every', 'same PUID', 'one PGID']) {
+    for (const directive of ['UMASK=002', '设置 UMASK', '让每个容器', '相同的 PUID', '统一的 PGID']) {
       expect(words).not.toContain(directive);
     }
-    expect(finding.fix).toContain('fail to read or change');
+    expect(finding.fix).toContain('可能无法读取或更改');
   });
 
   it('reads an explicit --user as the identity', () => {
@@ -376,7 +376,7 @@ describe('shared folder, different group', () => {
     });
     const finding = sharedFinding(rooted, writersOf(rooted, sab))!;
     expect(detailText(finding)).toContain(
-      '/mnt/user/media/downloads, written as --user=0:0, umask 022 assumed',
+      '/mnt/user/media/downloads，写入身份为 --user=0:0, umask 022（默认假定）',
     );
   });
 
@@ -497,7 +497,7 @@ describe('shared folder, different group', () => {
     });
     const finding = sharedFinding(many, writersOf(many, peer))!;
     expect(finding.detail).toHaveLength(5);
-    expect(finding.detail![4]).toEqual({ note: 'And 1 more shared folder.' });
+    expect(finding.detail![4]).toEqual({ note: '以及另外 1 个共享文件夹。' });
   });
 
   it('groups by folder, so one clash is one row, not one per container', () => {
@@ -547,7 +547,7 @@ describe('shared folder, different group', () => {
     expect(rows[0].reason).toBe('group');
 
     const finding = sharedFinding(a, writersOf(a, b))!;
-    expect(detailText(finding)).toContain('leaves them read-only to the rest of that group');
+    expect(detailText(finding)).toContain('对该组其余成员只读');
     // Same-group clashes get the same treatment: the effect, not a umask value.
     expect(additions(finding)).toEqual([]);
     expect(finding.fix).not.toContain('UMASK');
@@ -576,7 +576,7 @@ describe('shared folder, different group', () => {
 
   it('says when a umask was assumed rather than stated', () => {
     const finding = sharedFinding(plex, writersOf(plex, sab))!;
-    expect(detailText(finding)).toContain('umask 022 assumed');
+    expect(detailText(finding)).toContain('umask 022（默认假定）');
   });
 
   it('links to the page that explains PGID, not to Docker', () => {
@@ -608,7 +608,7 @@ describe('findingsFor', () => {
     const findings = findingsFor(container, noPorts);
     expect(findings.map((f) => f.type)).toEqual(['docker-socket']);
     expect(findings[0].severity).toBe('critical');
-    expect(detailText(findings[0])).not.toContain('read-only');
+    expect(detailText(findings[0])).not.toContain('只读');
   });
 
   it('says so when the socket is mounted read-only', () => {
@@ -616,9 +616,9 @@ describe('findingsFor', () => {
       mounts: [{ Source: '/var/run/docker.sock', Destination: '/var/run/docker.sock', Type: 'bind', RW: false }],
     });
     const [finding] = findingsFor(container, noPorts);
-    expect(removals(finding)).toEqual(['/var/run/docker.sock -> /var/run/docker.sock (Read Only)']);
-    expect(detailText(finding)).toContain('Read-only changes nothing here');
-    expect(finding.fix).toContain('Read-only stops nothing');
+    expect(removals(finding)).toEqual(['/var/run/docker.sock -> /var/run/docker.sock (只读)']);
+    expect(detailText(finding)).toContain('只读在此处不起作用');
+    expect(finding.fix).toContain('只读本身并不能阻止任何操作');
   });
 
   it('ranks SYS_ADMIN above an ordinary capability', () => {
@@ -636,8 +636,8 @@ describe('findingsFor', () => {
     // not: it keeps the dangerous capability and strips the fourteen defaults an
     // image needs to drop from root at startup.
     const [finding] = findingsFor(makeContainer({ name: 'vpn', capAdd: ['NET_ADMIN'] }), noPorts);
-    expect(finding.fix).toContain('Edit vpn in Unraid');
-    expect(finding.fix).toContain('take the flag out');
+    expect(finding.fix).toContain('在 Unraid 中编辑 vpn');
+    expect(finding.fix).toContain('将该标志从“额外参数”中移除');
     expect(additions(finding)).toEqual([]);
   });
 
@@ -649,13 +649,13 @@ describe('findingsFor', () => {
 
   it('explains a capability it knows about in the note, not the column', () => {
     const vpn = findingsFor(makeContainer({ capAdd: ['NET_ADMIN'] }), noPorts)[0];
-    expect(detailText(vpn)).toContain('If the container runs a VPN tunnel');
+    expect(detailText(vpn)).toContain('如果容器运行 VPN 隧道');
 
     const fuse = findingsFor(makeContainer({ capAdd: ['SYS_ADMIN'] }), noPorts)[0];
-    expect(detailText(fuse)).toContain('no narrower substitute');
+    expect(detailText(fuse)).toContain('没有更窄的替代方案');
 
     const raw = findingsFor(makeContainer({ capAdd: ['NET_RAW'] }), noPorts)[0];
-    expect(detailText(raw)).toContain('default set already');
+    expect(detailText(raw)).toContain('已经在 Docker 的默认集合中');
   });
 
   it('replaces ALL with one named capability, keeping the defaults', () => {
@@ -664,7 +664,7 @@ describe('findingsFor', () => {
     // ALL is the only capability row that also carries a replacement, so it is
     // the row where a rule that guessed the side from the replacement put the
     // note on the wrong cell. The note explains the capability that is set.
-    expect(finding.detail?.[0].removeNote).toContain('ALL grants every capability');
+    expect(finding.detail?.[0].removeNote).toContain('ALL 授予所有能力');
     expect(finding.detail?.[0].addNote).toBeUndefined();
   });
 
@@ -711,8 +711,8 @@ describe('findingsFor', () => {
       mounts: [{ Source: '/mnt/user', Destination: '/media', Type: 'bind', RW: true }],
     });
     const [finding] = findingsFor(container, noPorts);
-    expect(finding.fix).toContain('the smallest folder the application needs');
-    expect(removals(finding)).toEqual(['/mnt/user -> /media (Read/Write)']);
+    expect(finding.fix).toContain('应用所需的最小文件夹');
+    expect(removals(finding)).toEqual(['/mnt/user -> /media (读写)']);
     // A placeholder share, not a guessed one: a /media destination wants media,
     // not appdata, and only the user knows which share that is. The right column
     // carries the Host Path alone, because the container path does not change.
@@ -720,7 +720,7 @@ describe('findingsFor', () => {
     // The note describes the mount that was found, so it sits on the detected
     // cell. Beside the suggestion it would read as a complaint about the
     // suggestion.
-    expect(finding.detail?.[0].removeNote).toContain('Covers every share on the array');
+    expect(finding.detail?.[0].removeNote).toContain('涵盖阵列上的每一个共享文件夹');
     expect(finding.detail?.[0].addNote).toBeUndefined();
   });
 
@@ -730,13 +730,13 @@ describe('findingsFor', () => {
     });
     // Nothing to put back: a container has no business writing to the flash drive.
     expect(additions(findingsFor(boot, noPorts)[0])).toEqual([]);
-    expect(detailText(findingsFor(boot, noPorts)[0])).toContain('flash drive');
+    expect(detailText(findingsFor(boot, noPorts)[0])).toContain('闪存盘');
 
     const root = makeContainer({
       mounts: [{ Source: '/', Destination: '/host', Type: 'bind', RW: true }],
     });
     expect(additions(findingsFor(root, noPorts)[0])).toEqual([]);
-    expect(detailText(findingsFor(root, noPorts)[0])).toContain('Covers the whole server');
+    expect(detailText(findingsFor(root, noPorts)[0])).toContain('涵盖整个服务器');
   });
 
   it('advises on every offending mount in one finding', () => {
@@ -750,8 +750,8 @@ describe('findingsFor', () => {
     // One finding, so one dismissal covers the container rather than one mount.
     expect(findings).toHaveLength(1);
     expect(removals(findings[0])).toEqual([
-      '/mnt/user -> /media (Read/Write)',
-      '/etc -> /host-etc (Read/Write)',
+      '/mnt/user -> /media (读写)',
+      '/etc -> /host-etc (读写)',
     ]);
     // /etc has no narrower path to suggest, so its right-hand column is empty.
     expect(additions(findings[0])).toEqual(['/mnt/user/<share>']);
@@ -785,7 +785,7 @@ describe('findingsFor', () => {
     expect(finding.severity).toBe('warning');
     expect(removals(finding)).toEqual(['--user=0']);
     expect(additions(finding)).toEqual([]);
-    expect(finding.fix).toContain('Edit plex in Unraid');
+    expect(finding.fix).toContain('在 Unraid 中编辑 plex');
   });
 
   it('leaves a container alone when its image is what asks for root', () => {
@@ -799,8 +799,8 @@ describe('findingsFor', () => {
     const [finding] = findingsFor(container, noPorts);
     expect(finding.type).toBe('host-network');
     expect(finding.detail).toEqual([
-      { remove: 'Network Type: host', add: 'Network Type: bridge' },
-      { add: '8989:8989', addNote: 'No other container is using 8989.' },
+      { remove: '网络类型：host', add: '网络类型：bridge' },
+      { add: '8989:8989', addNote: '8989 没有其他容器在使用。' },
     ]);
   });
 
@@ -809,15 +809,15 @@ describe('findingsFor', () => {
     const bound: PortOwners = new Map([[3000, 'grafana']]);
     const [finding] = findingsFor(container, bound);
     expect(finding.detail).toEqual([
-      { remove: 'Network Type: host', add: 'Network Type: bridge' },
-      { add: '3001:3000', addNote: 'grafana is using 3000, so this moves up to 3001.' },
+      { remove: '网络类型：host', add: '网络类型：bridge' },
+      { add: '3001:3000', addNote: 'grafana 正在使用 3000，因此这里上移到 3001。' },
     ]);
   });
 
   it('keeps the protocol on a non-tcp port', () => {
     const container = makeContainer({ networkMode: 'host', exposedPorts: ['53/udp'] });
     const [finding] = findingsFor(container, noPorts);
-    expect(additions(finding)).toEqual(['Network Type: bridge', '53:53/udp']);
+    expect(additions(finding)).toEqual(['网络类型：bridge', '53:53/udp']);
   });
 
   it('summarizes once past four exposed ports', () => {
@@ -828,13 +828,13 @@ describe('findingsFor', () => {
     const [finding] = findingsFor(container, noPorts);
     // One network row, four suggested ports, then the summary line.
     expect(finding.detail).toHaveLength(6);
-    expect(finding.detail![5]).toEqual({ note: 'And 2 more exposed ports.' });
+    expect(finding.detail![5]).toEqual({ note: '以及另外 2 个暴露的端口。' });
   });
 
   it('skips the number when the image declares no port', () => {
     const container = makeContainer({ networkMode: 'host', exposedPorts: [] });
     const [finding] = findingsFor(container, noPorts);
-    expect(detailText(finding)).toContain('declares no ports');
+    expect(detailText(finding)).toContain('未声明任何端口');
   });
 
   it('returns critical findings before warnings', () => {

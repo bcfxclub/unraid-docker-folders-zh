@@ -210,7 +210,7 @@ describe('unitReleaseSummary', () => {
       ]),
     );
 
-    expect(unitReleaseSummary(unit, updates)).toBe('a va · b vb · c vc · +2 more');
+    expect(unitReleaseSummary(unit, updates)).toBe('a va · b vb · c vc · +2 更多');
   });
 
   it('ignores compose members that are not flagged for an update', () => {

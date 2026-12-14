@@ -44,7 +44,7 @@ function mountCard(container?: Partial<Container>, props: Record<string, unknown
 type CardWrapper = ReturnType<typeof mountCard>;
 
 async function openKebab(wrapper: CardWrapper) {
-  const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'More actions')!;
+  const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '更多操作')!;
   await kebab.trigger('click');
 }
 
@@ -112,7 +112,7 @@ describe('ContainerCard', () => {
 
   describe('container icon links to the WebUI', () => {
     const iconEl = (w: ReturnType<typeof mount>) => w.find('img').element.parentElement!;
-    const isExpanded = (w: ReturnType<typeof mount>) => w.text().includes('Resource Usage');
+    const isExpanded = (w: ReturnType<typeof mount>) => w.text().includes('资源使用情况');
 
     for (const view of ['grid', 'list'] as const) {
       it(`renders the icon as a link with the resolved URL (${view})`, () => {
@@ -127,7 +127,7 @@ describe('ContainerCard', () => {
         expect(icon.getAttribute('href')).toBe(`http://${window.location.hostname}:8080/admin`);
         expect(icon.getAttribute('target')).toBe('_blank');
         expect(icon.getAttribute('rel')).toBe('noopener noreferrer');
-        expect(icon.getAttribute('title')).toContain('Open WebUI');
+        expect(icon.getAttribute('title')).toContain('打开 WebUI');
       });
 
       it(`clicking the icon opens the WebUI without expanding the card (${view})`, async () => {
@@ -163,7 +163,7 @@ describe('ContainerCard', () => {
   });
 
   describe('expand click target (grid view)', () => {
-    const isExpanded = (w: ReturnType<typeof mountCard>) => w.text().includes('Resource Usage');
+    const isExpanded = (w: ReturnType<typeof mountCard>) => w.text().includes('资源使用情况');
 
     it('expands when the title header is clicked, not just the chevron row', async () => {
       const wrapper = mountCard();
@@ -179,7 +179,7 @@ describe('ContainerCard', () => {
     it('does not expand when a footer action button is clicked', async () => {
       const wrapper = mountCard({ state: 'running' });
 
-      const restart = wrapper.findAll('button').find((b) => b.attributes('title') === 'Restart')!;
+      const restart = wrapper.findAll('button').find((b) => b.attributes('title') === '重启')!;
       expect(restart).toBeTruthy();
       await restart.trigger('click');
 
@@ -189,7 +189,7 @@ describe('ContainerCard', () => {
 
   it('clicking kebab button opens the menu (grid view)', async () => {
     const wrapper = mountCard();
-    const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'More actions')!;
+    const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '更多操作')!;
     expect(kebab).toBeTruthy();
     await kebab.trigger('click');
     expect(wrapper.findAll('.kebab-menu-item').length).toBeGreaterThan(0);
@@ -199,7 +199,7 @@ describe('ContainerCard', () => {
     const wrapper = mountCard({ state: 'running', managed: 'dockerman' });
     await openKebab(wrapper);
     expect(wrapper.findAll('button[aria-haspopup="menu"]').map((el) => el.text().trim()))
-      .toEqual(['Actions', 'Autostart', 'Links', 'Options']);
+      .toEqual(['操作', '自动启动', '链接', '选项']);
   });
 
   it('shows Apply Update at the top level when an update is available', async () => {
@@ -210,37 +210,37 @@ describe('ContainerCard', () => {
     useUpdatesStore().updates = { 'nginx:latest': { update_available: true } } as never;
     await wrapper.vm.$nextTick();
     await openKebab(wrapper);
-    expect(wrapper.findAll('.kebab-menu-item')[0].text().trim()).toBe('Apply Update');
+    expect(wrapper.findAll('.kebab-menu-item')[0].text().trim()).toBe('应用更新');
   });
 
   it('sorts each submenu alphabetically', async () => {
     const wrapper = mountCard({ state: 'running', managed: 'dockerman' });
-    await openSubmenu(wrapper, 'Actions');
+    await openSubmenu(wrapper, '操作');
     const actions = wrapper.find('[role="menu"]').findAll('.kebab-menu-item').map((el) => el.text().trim());
     expect(actions).toEqual([...actions].sort((a, b) => a.localeCompare(b)));
-    expect(actions).toContain('Console');
+    expect(actions).toContain('控制台');
   });
 
   it('shows relevant menu items for a running dockerman container', async () => {
     const wrapper = mountCard({ state: 'running', managed: 'dockerman' });
     const labels = await allMenuLabels(wrapper);
     // Running dockerman container should have Edit, Console, Logs, and Project at minimum
-    expect(labels).toContain('Edit');
-    expect(labels).toContain('Console');
-    expect(labels).toContain('Logs');
+    expect(labels).toContain('编辑');
+    expect(labels).toContain('控制台');
+    expect(labels).toContain('日志');
   });
 
   it('shows fewer menu items for exited container', async () => {
     const wrapper = mountCard({ state: 'exited', managed: 'dockerman' });
     const labels = await allMenuLabels(wrapper);
     // Exited container should still have Edit but not Console
-    expect(labels).toContain('Edit');
-    expect(labels).not.toContain('Console');
+    expect(labels).toContain('编辑');
+    expect(labels).not.toContain('控制台');
   });
 
   it('clicking outside closes the menu', async () => {
     const wrapper = mountCard();
-    const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'More actions')!;
+    const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '更多操作')!;
     await kebab.trigger('click');
     expect(wrapper.findAll('.kebab-menu-item').length).toBeGreaterThan(0);
 
@@ -266,7 +266,7 @@ describe('ContainerCard', () => {
       });
     }
 
-    const openMenu = (wrapper: ReturnType<typeof mountWithFolders>) => openSubmenu(wrapper, 'Options');
+    const openMenu = (wrapper: ReturnType<typeof mountWithFolders>) => openSubmenu(wrapper, '选项');
 
     function menuLabels(wrapper: ReturnType<typeof mountWithFolders>) {
       return wrapper.findAll('.kebab-menu-item').map((el) => el.text().trim());
@@ -289,34 +289,34 @@ describe('ContainerCard', () => {
       const wrapper = mountWithFolders([folder(1, 'Media'), folder(2, 'Web')]);
       await openMenu(wrapper);
       const labels = menuLabels(wrapper);
-      expect(labels).toContain('Add to Folder…');
-      expect(labels).not.toContain('Move to Folder…');
+      expect(labels).toContain('添加 到文件夹…');
+      expect(labels).not.toContain('移动 到文件夹…');
     });
 
     it('hides the item when there is no folder to pick', async () => {
       const wrapper = mountWithFolders([]);
       await openMenu(wrapper);
       const labels = menuLabels(wrapper);
-      expect(labels).not.toContain('Add to Folder…');
-      expect(labels).not.toContain('Move to Folder…');
+      expect(labels).not.toContain('添加 到文件夹…');
+      expect(labels).not.toContain('移动 到文件夹…');
     });
 
     it('moves the container to the chosen folder through the same endpoint as drag and drop', async () => {
       const wrapper = mountWithFolders([folder(1, 'Media', ['web']), folder(2, 'Web')], { name: 'web' });
       await openMenu(wrapper);
       const labels = menuLabels(wrapper);
-      expect(labels).toContain('Move to Folder…');
+      expect(labels).toContain('移动 到文件夹…');
 
-      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === 'Move to Folder…')!;
+      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === '移动 到文件夹…')!;
       await item.trigger('click');
       await flushPromises();
 
       // Current folder is excluded; the remaining real folder is first, "No folder" last.
       const select = wrapper.find('select');
-      expect(select.findAll('option').map((o) => o.text())).toEqual(['Web', 'No folder']);
+      expect(select.findAll('option').map((o) => o.text())).toEqual(['Web', '无文件夹']);
 
       await select.setValue('2');
-      const confirm = wrapper.findAll('button').find((b) => b.text() === 'Move')!;
+      const confirm = wrapper.findAll('button').find((b) => b.text() === '移动')!;
       await confirm.trigger('click');
       await flushPromises();
 
@@ -326,12 +326,12 @@ describe('ContainerCard', () => {
     it('removes the container from its folder when No folder is picked', async () => {
       const wrapper = mountWithFolders([folder(1, 'Media', ['web'])], { name: 'web' });
       await openMenu(wrapper);
-      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === 'Move to Folder…')!;
+      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === '移动 到文件夹…')!;
       await item.trigger('click');
       await flushPromises();
 
       await wrapper.find('select').setValue('');
-      await wrapper.findAll('button').find((b) => b.text() === 'Move')!.trigger('click');
+      await wrapper.findAll('button').find((b) => b.text() === '移动')!.trigger('click');
       await flushPromises();
 
       expect(fetchedUrls(fetchSpy).some((u) => u.includes('action=remove_container'))).toBe(true);
@@ -347,7 +347,7 @@ describe('ContainerCard', () => {
 
     it('grid view card gains z-50 when menu is open to elevate above siblings', async () => {
       const wrapper = mountCard({}, { view: 'grid' });
-      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'More actions')!;
+      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '更多操作')!;
       await kebab.trigger('click');
       const card = wrapper.find('.container-card-enter');
       expect(card.classes()).toContain('z-50');
@@ -355,7 +355,7 @@ describe('ContainerCard', () => {
 
     it('list view card gains z-50 when menu is open to elevate above siblings', async () => {
       const wrapper = mountCard({}, { view: 'list' });
-      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'More actions')!;
+      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '更多操作')!;
       await kebab.trigger('click');
       const card = wrapper.find('.container-card-enter');
       expect(card.classes()).toContain('z-50');
@@ -363,7 +363,7 @@ describe('ContainerCard', () => {
 
     it('grid view card loses z-50 when menu closes', async () => {
       const wrapper = mountCard({}, { view: 'grid' });
-      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'More actions')!;
+      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '更多操作')!;
       await kebab.trigger('click');
       expect(wrapper.find('.container-card-enter').classes()).toContain('z-50');
 
@@ -375,7 +375,7 @@ describe('ContainerCard', () => {
 
     it('grid view kebab dropdown uses z-[100]', async () => {
       const wrapper = mountCard({}, { view: 'grid' });
-      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'More actions')!;
+      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '更多操作')!;
       await kebab.trigger('click');
 
       const dropdown = wrapper.findAll('div').find((d) =>
@@ -386,7 +386,7 @@ describe('ContainerCard', () => {
 
     it('list view kebab dropdown uses z-[100]', async () => {
       const wrapper = mountCard({}, { view: 'list' });
-      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'More actions')!;
+      const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '更多操作')!;
       await kebab.trigger('click');
 
       const dropdown = wrapper.findAll('div').find((d) =>
@@ -398,7 +398,7 @@ describe('ContainerCard', () => {
 
   it('menu works in list view', async () => {
     const wrapper = mountCard({}, { view: 'list' });
-    const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === 'More actions')!;
+    const kebab = wrapper.findAll('button').find((b) => b.attributes('title') === '更多操作')!;
     expect(kebab).toBeTruthy();
     await kebab.trigger('click');
     expect(wrapper.findAll('.kebab-menu-item').length).toBeGreaterThan(0);
@@ -414,40 +414,40 @@ describe('ContainerCard', () => {
     it('shows spinner and status text when actionInProgress is set (grid)', () => {
       const wrapper = mountCard({}, { actionInProgress: 'stop' });
       expect(wrapper.find('.animate-spin').exists()).toBe(true);
-      expect(wrapper.text()).toContain('Stopping...');
+      expect(wrapper.text()).toContain('停止中...');
     });
 
     it('shows spinner and status text when actionInProgress is set (list)', () => {
       const wrapper = mountCard({}, { actionInProgress: 'restart', view: 'list' });
       expect(wrapper.find('.animate-spin').exists()).toBe(true);
-      expect(wrapper.text()).toContain('Restarting...');
+      expect(wrapper.text()).toContain('重启中...');
     });
 
     it('hides action buttons when actionInProgress is set (grid)', () => {
       const wrapper = mountCard({ state: 'running' }, { actionInProgress: 'stop' });
-      const stopBtn = wrapper.findAll('button').find((b) => b.attributes('title') === 'Stop');
+      const stopBtn = wrapper.findAll('button').find((b) => b.attributes('title') === '停止');
       expect(stopBtn).toBeUndefined();
     });
 
     it('hides action buttons when actionInProgress is set (list)', () => {
       const wrapper = mountCard({ state: 'running' }, { actionInProgress: 'stop', view: 'list' });
-      const stopBtn = wrapper.findAll('button').find((b) => b.attributes('title') === 'Stop');
+      const stopBtn = wrapper.findAll('button').find((b) => b.attributes('title') === '停止');
       expect(stopBtn).toBeUndefined();
     });
 
     it('shows action buttons when actionInProgress is null', () => {
       const wrapper = mountCard({ state: 'running' }, { actionInProgress: null });
-      const stopBtn = wrapper.findAll('button').find((b) => b.attributes('title') === 'Stop');
+      const stopBtn = wrapper.findAll('button').find((b) => b.attributes('title') === '停止');
       expect(stopBtn).toBeTruthy();
     });
 
     it('displays correct text for each action type', () => {
       const actions = [
-        { action: 'start', text: 'Starting...' },
-        { action: 'resume', text: 'Resuming...' },
-        { action: 'stop', text: 'Stopping...' },
-        { action: 'restart', text: 'Restarting...' },
-        { action: 'remove', text: 'Removing...' },
+        { action: 'start', text: '启动中...' },
+        { action: 'resume', text: '恢复中...' },
+        { action: 'stop', text: '停止中...' },
+        { action: 'restart', text: '重启中...' },
+        { action: 'remove', text: '删除中...' },
       ];
       for (const { action, text } of actions) {
         const wrapper = mountCard({}, { actionInProgress: action });
@@ -577,10 +577,10 @@ describe('ContainerCard', () => {
     it('does not show log panel when showInlineLogs setting is off', async () => {
       const wrapper = await mountExpandedListCard({ enableLogs: false });
 
-      expect(wrapper.text()).toContain('Resource Usage');
-      expect(wrapper.text()).not.toContain('Loading logs...');
+      expect(wrapper.text()).toContain('资源使用情况');
+      expect(wrapper.text()).not.toContain('正在加载日志...');
       // No "Logs" label in the stats section (the kebab menu "Logs" item is separate)
-      const logsHeaders = wrapper.findAll('p').filter((p) => p.text() === 'Logs');
+      const logsHeaders = wrapper.findAll('p').filter((p) => p.text() === '日志');
       expect(logsHeaders.length).toBe(0);
     });
 
@@ -601,7 +601,7 @@ describe('ContainerCard', () => {
 
       expect(logsCallCount()).toBeGreaterThan(0);
       expect(wrapper.text()).toContain('server started');
-      const refreshBtn = wrapper.findAll('button').find((b) => b.attributes('title') === 'Refresh logs');
+      const refreshBtn = wrapper.findAll('button').find((b) => b.attributes('title') === '刷新日志');
       expect(refreshBtn).toBeDefined();
     });
 
@@ -609,7 +609,7 @@ describe('ContainerCard', () => {
       const wrapper = await mountExpandedGridCard(false);
 
       expect(logsCallCount()).toBe(0);
-      const refreshBtn = wrapper.findAll('button').find((b) => b.attributes('title') === 'Refresh logs');
+      const refreshBtn = wrapper.findAll('button').find((b) => b.attributes('title') === '刷新日志');
       expect(refreshBtn).toBeUndefined();
     });
 
@@ -645,7 +645,7 @@ describe('ContainerCard', () => {
       const wrapper = await mountExpandedListCard({ enableLogs: true });
 
       expect(wrapper.text()).toContain('logging driver may not support reading logs');
-      expect(wrapper.text()).not.toContain('No logs available.');
+      expect(wrapper.text()).not.toContain('暂无可用日志。');
     });
 
     it('still shows the empty state when the container is simply quiet', async () => {
@@ -662,20 +662,20 @@ describe('ContainerCard', () => {
 
       const wrapper = await mountExpandedListCard({ enableLogs: true });
 
-      expect(wrapper.text()).toContain('No logs available.');
+      expect(wrapper.text()).toContain('暂无可用日志。');
     });
 
     it('shows a "Logs" header label in the panel', async () => {
       const wrapper = await mountExpandedListCard({ enableLogs: true });
 
-      const logsHeaders = wrapper.findAll('p').filter((p) => p.text() === 'Logs');
+      const logsHeaders = wrapper.findAll('p').filter((p) => p.text() === '日志');
       expect(logsHeaders.length).toBe(1);
     });
 
     it('shows a refresh button that re-fetches logs', async () => {
       const wrapper = await mountExpandedListCard({ enableLogs: true });
 
-      const refreshBtn = wrapper.findAll('button').find((b) => b.attributes('title') === 'Refresh logs');
+      const refreshBtn = wrapper.findAll('button').find((b) => b.attributes('title') === '刷新日志');
       expect(refreshBtn).toBeTruthy();
 
       // Count fetch calls before clicking refresh
@@ -706,7 +706,7 @@ describe('ContainerCard', () => {
       expect(gridRow).toBeTruthy();
       // Same info-row grid definition, and the same sections underneath.
       expect(gridRow!.classes()).toEqual(listRow!.classes());
-      for (const section of ['Resource Usage', 'Block I/O', 'Net I/O', 'Uptime']) {
+      for (const section of ['资源使用情况', '块 I/O', '网络 I/O', '运行时长']) {
         expect(gridCard.text()).toContain(section);
       }
     });
@@ -729,16 +729,16 @@ describe('ContainerCard', () => {
         const wrapper = await mountExpandedListCard({ enableLogs });
 
         // Resource usage owns its own row — not a cell in a multi-column grid.
-        const statsRow = wrapper.findAll('div').find((d) => d.text().startsWith('Resource Usage'));
+        const statsRow = wrapper.findAll('div').find((d) => d.text().startsWith('资源使用情况'));
         expect(statsRow).toBeTruthy();
         expect(statsRow!.classes().some((c) => c.startsWith('md:grid-cols'))).toBe(false);
 
         // Metadata sits to the left of the I/O counters in the info row below.
         const infoRow = wrapper.findAll('div').find((d) => d.classes().includes('md:grid-cols-2'));
         expect(infoRow).toBeTruthy();
-        expect(infoRow!.text()).toContain('Block I/O');
-        expect(infoRow!.text()).toContain('Image');
-        expect(infoRow!.text()).toContain('Ports');
+        expect(infoRow!.text()).toContain('块 I/O');
+        expect(infoRow!.text()).toContain('镜像');
+        expect(infoRow!.text()).toContain('端口');
       }
     });
 
@@ -754,7 +754,7 @@ describe('ContainerCard', () => {
       await row.trigger('click');
       await flushPromises();
 
-      const refreshBtn = wrapper.findAll('button').find((b) => b.attributes('title') === 'Refresh logs');
+      const refreshBtn = wrapper.findAll('button').find((b) => b.attributes('title') === '刷新日志');
       expect(refreshBtn).toBeDefined();
       expect(findLogsCall()?.[0]).toContain('tail=200');
     });
@@ -787,7 +787,7 @@ describe('ContainerCard', () => {
 
       const wrapper = await mountExpandedListCard({ enableLogs: true });
 
-      expect(wrapper.text()).toContain('No logs available.');
+      expect(wrapper.text()).toContain('暂无可用日志。');
     });
 
     it('shows "Failed to load logs." when fetch throws', async () => {
@@ -971,7 +971,7 @@ describe('ContainerCard', () => {
 
         const portLine = wrapper.findAll('p').find((p) => p.text().includes('3000/tcp'));
         expect(portLine).toBeTruthy();
-        expect(portLine!.text()).toContain('conflicts with grafana');
+        expect(portLine!.text()).toContain('与冲突 grafana');
         expect(portLine!.classes()).toContain('text-error');
       });
 
@@ -982,7 +982,7 @@ describe('ContainerCard', () => {
 
         const portLine = wrapper.findAll('p').find((p) => p.text().includes('3000/tcp'));
         expect(portLine).toBeTruthy();
-        expect(portLine!.text()).toContain('conflicts with grafana');
+        expect(portLine!.text()).toContain('与冲突 grafana');
         expect(portLine!.classes()).toContain('text-error');
       });
 
@@ -993,7 +993,7 @@ describe('ContainerCard', () => {
 
         const portLine = wrapper.findAll('p').find((p) => p.text().includes('3000/tcp'));
         expect(portLine).toBeTruthy();
-        expect(portLine!.text()).not.toContain('conflicts with');
+        expect(portLine!.text()).not.toContain('与冲突');
         expect(portLine!.classes()).not.toContain('text-error');
       });
     });
@@ -1011,11 +1011,11 @@ describe('ContainerCard', () => {
     }
 
     it('offers it for a container Unraid does not manage', async () => {
-      expect(await menuLabels({ managed: null })).toContain('Adopt into Unraid');
+      expect(await menuLabels({ managed: null })).toContain('纳入 Unraid 管理');
     });
 
     it('hides it once the container is managed', async () => {
-      expect(await menuLabels({ managed: 'dockerman' })).not.toContain('Adopt into Unraid');
+      expect(await menuLabels({ managed: 'dockerman' })).not.toContain('纳入 Unraid 管理');
     });
 
     it('hides it for a compose container', async () => {
@@ -1025,11 +1025,11 @@ describe('ContainerCard', () => {
         managed: null,
         labels: { 'com.docker.compose.project': 'db-stack' },
       });
-      expect(labels).not.toContain('Adopt into Unraid');
+      expect(labels).not.toContain('纳入 Unraid 管理');
     });
 
     it('offers it for a container managed by something else', async () => {
-      expect(await menuLabels({ managed: 'portainer' })).toContain('Adopt into Unraid');
+      expect(await menuLabels({ managed: 'portainer' })).toContain('纳入 Unraid 管理');
     });
 
     /**
@@ -1059,7 +1059,7 @@ describe('ContainerCard', () => {
       function adoptButton(wrapper: ReturnType<typeof mount>) {
         return wrapper
           .findAll('button')
-          .find((b) => (b.attributes('title') ?? '').startsWith('Adopt into Unraid'));
+          .find((b) => (b.attributes('title') ?? '').startsWith('接管到 Unraid'));
       }
 
       for (const view of ['grid', 'list'] as const) {
@@ -1094,7 +1094,7 @@ describe('ContainerCard', () => {
       it('drops the kebab entry when adoption is turned off', async () => {
         const wrapper = mountWithSettings({ managed: null }, { loaded: true, enableAdopt: false });
         const labels = await allMenuLabels(wrapper);
-        expect(labels).not.toContain('Adopt into Unraid');
+        expect(labels).not.toContain('纳入 Unraid 管理');
       });
     });
   });
@@ -1129,17 +1129,17 @@ describe('ContainerCard', () => {
       const wrapper = mountCard(container, enableAdopt);
 
       // Edit lives under Actions; the autostart entries have their own submenu.
-      await openSubmenu(wrapper, label === 'Edit' ? 'Actions' : 'Autostart');
+      await openSubmenu(wrapper, label === '编辑' ? '操作' : '自动启动');
       return findEntry(wrapper, label);
     }
 
-    for (const label of ['Edit', 'Enable Autostart', 'Autostart Delay']) {
+    for (const label of ['编辑', '启用自动启动', '自动启动延迟']) {
       it(`keeps ${label} visible but disabled, and points at adoption`, async () => {
         const entry = await menuEntry({ managed: null }, label);
 
         expect(entry).toBeTruthy();
         expect(entry!.attributes('disabled')).toBeDefined();
-        expect(entry!.attributes('title')).toContain('Adopt into Unraid');
+        expect(entry!.attributes('title')).toContain('纳入 Unraid 管理');
       });
     }
 
@@ -1149,13 +1149,13 @@ describe('ContainerCard', () => {
       // defines it, so Edit stays live and opens that instead.
       const entry = await menuEntry(
         { managed: null, labels: { 'com.docker.compose.project': 'db-stack' } },
-        'Edit',
+        '编辑',
       );
 
       expect(entry!.attributes('disabled')).toBeUndefined();
       expect(entry!.attributes('href')).toBeUndefined();
       expect(entry!.attributes('title')).toContain('db-stack');
-      expect(entry!.attributes('title')).not.toContain('Adopt into Unraid');
+      expect(entry!.attributes('title')).not.toContain('纳入 Unraid 管理');
     });
 
     it('asks for the stack file by name when Edit is clicked on a compose container', async () => {
@@ -1164,29 +1164,29 @@ describe('ContainerCard', () => {
         labels: { 'com.docker.compose.project': 'db-stack' },
       });
 
-      await openSubmenu(wrapper, 'Actions');
-      await findEntry(wrapper, 'Edit')!.trigger('click');
+      await openSubmenu(wrapper, '操作');
+      await findEntry(wrapper, '编辑')!.trigger('click');
 
       // The project name, not the container name: the editor is keyed by stack.
       expect(wrapper.emitted('edit-compose')).toEqual([['db-stack']]);
     });
 
     it('points at the settings page when adoption is turned off', async () => {
-      const entry = await menuEntry({ managed: null }, 'Edit', false);
+      const entry = await menuEntry({ managed: null }, '编辑', false);
 
-      expect(entry!.attributes('title')).toContain('Settings > Docker Folders');
+      expect(entry!.attributes('title')).toContain('设置 › Docker Folders');
     });
 
     it('still hides Autostart Delay on a managed container that has autostart off', async () => {
       // The entry is `!isManaged || autostart`. This is the branch a future edit
       // to that expression would break without any other test noticing.
-      const entry = await menuEntry({ managed: 'dockerman', autostart: false }, 'Autostart Delay');
+      const entry = await menuEntry({ managed: 'dockerman', autostart: false }, '自动启动延迟');
 
       expect(entry).toBeFalsy();
     });
 
     it('leaves Edit live for a managed container', async () => {
-      const entry = await menuEntry({ managed: 'dockerman', name: 'jellyfin' }, 'Edit');
+      const entry = await menuEntry({ managed: 'dockerman', name: 'jellyfin' }, '编辑');
 
       expect(entry!.attributes('disabled')).toBeUndefined();
       expect(entry!.attributes('href')).toContain('my-jellyfin.xml');
@@ -1202,7 +1202,7 @@ describe('ContainerCard', () => {
           name: 'jellyfin',
           labels: { 'com.docker.compose.project': 'db-stack' },
         },
-        'Edit',
+        '编辑',
       );
 
       expect(entry!.attributes('href')).toContain('my-jellyfin.xml');
@@ -1213,16 +1213,16 @@ describe('ContainerCard', () => {
     it.each(['grid', 'list'] as const)('shows a single Resume action and hides Start/Stop/Restart/Remove (%s)', (view) => {
       const wrapper = mountCard({ state: 'paused' }, { view });
       const titles = wrapper.findAll('button').map((b) => b.attributes('title'));
-      expect(titles).toContain('Resume');
-      expect(titles).not.toContain('Start');
-      expect(titles).not.toContain('Stop');
-      expect(titles).not.toContain('Restart');
-      expect(titles).not.toContain('Remove');
+      expect(titles).toContain('恢复');
+      expect(titles).not.toContain('启动');
+      expect(titles).not.toContain('停止');
+      expect(titles).not.toContain('重启');
+      expect(titles).not.toContain('删除');
     });
 
     it('emits resume when the Resume button is clicked', async () => {
       const wrapper = mountCard({ state: 'paused', id: 'paused-1' });
-      const resumeBtn = wrapper.findAll('button').find((b) => b.attributes('title') === 'Resume')!;
+      const resumeBtn = wrapper.findAll('button').find((b) => b.attributes('title') === '恢复')!;
       await resumeBtn.trigger('click');
       expect(wrapper.emitted('resume')).toEqual([['paused-1']]);
     });
@@ -1231,7 +1231,7 @@ describe('ContainerCard', () => {
       const wrapper = mountCard({ state: 'paused' });
       const icon = wrapper.find('img').element.parentElement!;
       expect(icon.className.split(' ')).toContain('status-halo-warning');
-      expect(icon.getAttribute('title')).toBe('Paused');
+      expect(icon.getAttribute('title')).toBe('已暂停');
     });
   });
 
@@ -1239,7 +1239,7 @@ describe('ContainerCard', () => {
     it('shows Force Update in the kebab menu when there is no update available', async () => {
       const wrapper = mountCard();
       const labels = await allMenuLabels(wrapper);
-      expect(labels).toContain('Force Update');
+      expect(labels).toContain('强制更新');
     });
 
     it('hides Force Update when an update is already available', async () => {
@@ -1271,22 +1271,22 @@ describe('ContainerCard', () => {
       });
 
       const labels = await allMenuLabels(wrapper);
-      expect(labels).not.toContain('Force Update');
+      expect(labels).not.toContain('强制更新');
     });
 
     it('hides Force Update for a compose-labelled container', async () => {
       const wrapper = mountCard({ labels: { 'com.docker.compose.project': 'db-stack' } });
       const labels = await allMenuLabels(wrapper);
-      expect(labels).not.toContain('Force Update');
+      expect(labels).not.toContain('强制更新');
     });
 
     it('confirming Force Update emits pull with force: true and the container id', async () => {
       const wrapper = mountCard({ id: 'force-1', name: 'my-app', image: 'nginx:latest', managed: 'dockerman' });
-      await openSubmenu(wrapper, 'Actions');      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === 'Force Update')!;
+      await openSubmenu(wrapper, '操作');      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === '强制更新')!;
       await item.trigger('click');
       await wrapper.vm.$nextTick();
 
-      const confirmBtn = wrapper.findAll('button').find((b) => b.text() === 'Force Update')!;
+      const confirmBtn = wrapper.findAll('button').find((b) => b.text() === '强制更新')!;
       await confirmBtn.trigger('click');
 
       expect(wrapper.emitted('pull')).toEqual([
@@ -1298,22 +1298,22 @@ describe('ContainerCard', () => {
   describe('pulled image not applied', () => {
     it('shows Not Applied when the container runs an older image than its tag', () => {
       const wrapper = mountCard({ imageOutdated: true });
-      expect(wrapper.text()).toContain('Not Applied');
+      expect(wrapper.text()).toContain('未应用');
     });
 
     it('shows nothing when the container runs the image its tag names', () => {
       const wrapper = mountCard({ imageOutdated: false });
-      expect(wrapper.text()).not.toContain('Not Applied');
+      expect(wrapper.text()).not.toContain('未应用');
     });
 
     it('confirming Apply Update recreates the container without pulling', async () => {
       const wrapper = mountCard({ id: 'stale-1', name: 'my-app', image: 'nginx:latest', managed: null, imageOutdated: true });
       await openKebab(wrapper);
-      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === 'Apply Update')!;
+      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === '应用更新')!;
       await item.trigger('click');
       await wrapper.vm.$nextTick();
 
-      const confirmBtn = wrapper.findAll('button').find((b) => b.text() === 'Recreate')!;
+      const confirmBtn = wrapper.findAll('button').find((b) => b.text() === '重建')!;
       await confirmBtn.trigger('click');
 
       expect(wrapper.emitted('pull')).toEqual([
@@ -1323,17 +1323,17 @@ describe('ContainerCard', () => {
 
     it('offers no Apply Update for a compose container, whose stack owns the recreate', async () => {
       const wrapper = mountCard({ imageOutdated: true, labels: { 'com.docker.compose.project': 'db-stack' } });
-      expect(wrapper.text()).toContain('Not Applied');
+      expect(wrapper.text()).toContain('未应用');
       await openKebab(wrapper);
       const labels = wrapper.findAll('.kebab-menu-item').map((el) => el.text().trim());
-      expect(labels).not.toContain('Apply Update');
+      expect(labels).not.toContain('应用更新');
     });
   });
 
   describe('security badge', () => {
     /** The shield button, found by the aria-label it carries. */
     const badge = (wrapper: CardWrapper) =>
-      wrapper.findAll('button').find((b) => /security finding/.test(b.attributes('aria-label') ?? ''));
+      wrapper.findAll('button').find((b) => /安全发现/.test(b.attributes('aria-label') ?? ''));
 
     /** The pill inside it, which is where the styling lives. */
     const pill = (wrapper: CardWrapper) => badge(wrapper)!.find('span');
@@ -1348,8 +1348,8 @@ describe('ContainerCard', () => {
       expect(el.text()).toBe('2');
       expect(el.find('svg').exists()).toBe(true);
       expect(pill(wrapper).classes()).toContain('text-error');
-      expect(el.attributes('title')).toContain('Runs in privileged mode');
-      expect(el.attributes('aria-label')).toBe('2 security findings on test-container');
+      expect(el.attributes('title')).toContain('以特权模式运行');
+      expect(el.attributes('aria-label')).toBe('2 项安全发现，位于 test-container');
     });
 
     it('stays amber when every finding is a warning', () => {
@@ -1400,10 +1400,10 @@ describe('ContainerCard', () => {
 
     it('the kebab entry emits security with the container id', async () => {
       const wrapper = mountCard({ id: 'sec-1', privileged: true });
-      await openSubmenu(wrapper, 'Options');
+      await openSubmenu(wrapper, '选项');
       const item = wrapper
         .findAll('.kebab-menu-item')
-        .find((el) => el.text().trim() === 'Security Findings (1)')!;
+        .find((el) => el.text().trim() === '安全发现 (1)')!;
       await item.trigger('click');
 
       expect(wrapper.emitted('security')).toEqual([['sec-1']]);
@@ -1434,15 +1434,15 @@ describe('ContainerCard – crashed', () => {
   for (const view of ['grid', 'list'] as const) {
     it(`colors a crash's status line as an error in the ${view} view`, () => {
       const wrapper = mountCard({ state: 'exited', status: 'Exited (1) 12 hours ago' }, { view });
-      const line = wrapper.findAll('span').find((s) => s.text() === 'Exited (1) 12 hours ago');
+      const line = wrapper.findAll('span').find((s) => s.text() === '已退出 (1) 12 小时前');
       expect(line?.classes()).toContain('text-error');
-      expect(line?.attributes('title')).toBe('Crashed (exit code 1)');
+      expect(line?.attributes('title')).toBe('已崩溃（退出码 1）');
     });
   }
 
   it('leaves a stopped container\'s status line alone', () => {
     const wrapper = mountCard({ state: 'exited', status: 'Exited (0) 2 days ago' });
-    const line = wrapper.findAll('span').find((s) => s.text() === 'Exited (0) 2 days ago');
+    const line = wrapper.findAll('span').find((s) => s.text() === '已退出 (0) 2 天前');
     expect(line?.classes()).not.toContain('text-error');
   });
 });

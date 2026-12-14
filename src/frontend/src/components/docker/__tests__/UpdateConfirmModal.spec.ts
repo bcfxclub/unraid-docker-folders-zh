@@ -66,7 +66,7 @@ describe('UpdateConfirmModal', () => {
 
     expect(wrapper.text()).toContain('web, web-2');
     expect(wrapper.text()).toContain('nginx:latest');
-    expect(wrapper.text()).toContain('2 containers will be updated.');
+    expect(wrapper.text()).toContain('2 个容器将被更新。');
   });
 
   it('counts containers across units, not units', () => {
@@ -75,17 +75,17 @@ describe('UpdateConfirmModal', () => {
       imageUnit('plex:latest', ['plex']),
     ]);
 
-    expect(wrapper.text()).toContain('3 containers will be updated.');
+    expect(wrapper.text()).toContain('3 个容器将被更新。');
   });
 
   it('uses singular phrasing for one container', () => {
     const wrapper = mountModal([imageUnit('plex:latest', ['plex'])]);
-    expect(wrapper.text()).toContain('1 container will be updated.');
+    expect(wrapper.text()).toContain('1 个容器将被更新。');
   });
 
   it('marks compose units as stacks', () => {
     const wrapper = mountModal([composeUnit('blog', ['blog-web'])]);
-    expect(wrapper.text()).toContain('stack');
+    expect(wrapper.text()).toContain('堆栈');
   });
 
   it('starts with every unit checked and confirms all of them', async () => {
@@ -172,7 +172,7 @@ describe('UpdateConfirmModal – release links', () => {
       'nginx:latest': releaseStatus('nginx:latest', 'nginx/nginx', 'v1.27.0', 'HTTP/3 is stable.'),
     });
 
-    const link = wrapper.get('a[title="View release notes"]');
+    const link = wrapper.get('a[title="查看发布说明"]');
     expect(link.attributes('href')).toBe('https://github.com/nginx/nginx/releases/tag/v1.27.0');
     expect(link.attributes('target')).toBe('_blank');
     expect(link.attributes('rel')).toBe('noopener noreferrer');
@@ -189,12 +189,12 @@ describe('UpdateConfirmModal – release links', () => {
     });
 
     expect(wrapper.text()).toContain('nginx v1.27.0 · postgres REL_16_4');
-    expect(wrapper.find('a[title="View release notes"]').exists()).toBe(false);
+    expect(wrapper.find('a[title="查看发布说明"]').exists()).toBe(false);
   });
 
   it('renders no link when there are no notes at all', () => {
     const wrapper = mountModal([imageUnit('nginx:latest', ['web'])]);
-    expect(wrapper.find('a[title="View release notes"]').exists()).toBe(false);
+    expect(wrapper.find('a[title="查看发布说明"]').exists()).toBe(false);
   });
 
   it('does not toggle the checkbox when the link is clicked', async () => {
@@ -205,7 +205,7 @@ describe('UpdateConfirmModal – release links', () => {
     const box = wrapper.get<HTMLInputElement>('input[type="checkbox"]');
     expect(box.element.checked).toBe(true);
 
-    await wrapper.get('a[title="View release notes"]').trigger('click');
+    await wrapper.get('a[title="查看发布说明"]').trigger('click');
 
     expect(box.element.checked).toBe(true);
   });
@@ -213,18 +213,18 @@ describe('UpdateConfirmModal – release links', () => {
   describe('Check Again', () => {
     it('is absent unless the modal covers every container', () => {
       const wrapper = mountModal([imageUnit('nginx:latest', ['web'])]);
-      expect(buttonNamed(wrapper, 'Check Again')).toBeUndefined();
+      expect(buttonNamed(wrapper, '重新检查')).toBeUndefined();
     });
 
     it('is offered when the modal was opened from the header', () => {
       const wrapper = mountModal([imageUnit('nginx:latest', ['web'])], {}, { canRecheck: true });
-      expect(buttonNamed(wrapper, 'Check Again')).toBeTruthy();
+      expect(buttonNamed(wrapper, '重新检查')).toBeTruthy();
     });
 
     it('emits recheck rather than cancelling', async () => {
       const wrapper = mountModal([imageUnit('nginx:latest', ['web'])], {}, { canRecheck: true });
 
-      await buttonNamed(wrapper, 'Check Again')!.trigger('click');
+      await buttonNamed(wrapper, '重新检查')!.trigger('click');
 
       expect(wrapper.emitted('recheck')).toBeTruthy();
       expect(wrapper.emitted('cancel')).toBeFalsy();
@@ -241,9 +241,9 @@ describe('UpdateConfirmModal – release links', () => {
         { canRecheck: true, checking: true },
       );
 
-      expect(buttonNamed(wrapper, 'Checking…')!.attributes('disabled')).toBeDefined();
-      expect(buttonNamed(wrapper, 'Update')!.attributes('disabled')).toBeDefined();
-      expect(buttonNamed(wrapper, 'Cancel')!.attributes('disabled')).toBeDefined();
+      expect(buttonNamed(wrapper, '检查中…')!.attributes('disabled')).toBeDefined();
+      expect(buttonNamed(wrapper, '更新')!.attributes('disabled')).toBeDefined();
+      expect(buttonNamed(wrapper, '取消')!.attributes('disabled')).toBeDefined();
     });
   });
 
@@ -255,22 +255,22 @@ describe('UpdateConfirmModal – release links', () => {
     it('shows an up-to-date message instead of an empty list', () => {
       const wrapper = mountModal([], {}, { canRecheck: true });
 
-      expect(wrapper.text()).toContain('Everything is up to date.');
+      expect(wrapper.text()).toContain('已全部是最新版本。');
       expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false);
     });
 
     it('offers only Close', () => {
       const wrapper = mountModal([], {}, { canRecheck: true });
 
-      expect(buttonNamed(wrapper, 'Close')).toBeTruthy();
-      expect(buttonNamed(wrapper, 'Update')).toBeUndefined();
-      expect(buttonNamed(wrapper, 'Check Again')).toBeUndefined();
+      expect(buttonNamed(wrapper, '关闭')).toBeTruthy();
+      expect(buttonNamed(wrapper, '更新')).toBeUndefined();
+      expect(buttonNamed(wrapper, '重新检查')).toBeUndefined();
     });
 
     it('Close dismisses the modal', async () => {
       const wrapper = mountModal([], {}, { canRecheck: true });
 
-      await buttonNamed(wrapper, 'Close')!.trigger('click');
+      await buttonNamed(wrapper, '关闭')!.trigger('click');
 
       expect(wrapper.emitted('cancel')).toBeTruthy();
     });

@@ -21,13 +21,13 @@ describe('SortMenu', () => {
     await wrapper.find('button').trigger('click');
     const checked = wrapper.findAll('[role="menuitemradio"][aria-checked="true"]');
     expect(checked.length).toBe(1);
-    expect(checked[0].text()).toBe('Name (Z → A)');
+    expect(checked[0].text()).toBe('名称 (Z → A)');
   });
 
   it('selecting a row emits update:modelValue and closes the menu', async () => {
     const wrapper = mount(SortMenu, { props: { modelValue: 'manual' } });
     await wrapper.find('button').trigger('click');
-    const row = wrapper.findAll('[role="menuitemradio"]').find((r) => r.text() === 'Newest first')!;
+    const row = wrapper.findAll('[role="menuitemradio"]').find((r) => r.text() === '最新优先')!;
     await row.trigger('click');
     expect(wrapper.emitted('update:modelValue')).toEqual([['created-desc']]);
     expect(wrapper.find('[role="menu"]').exists()).toBe(false);
@@ -55,7 +55,7 @@ describe('SortMenu', () => {
     const wrapper = mount(SortMenu, { props: { modelValue: 'status' } });
     const trigger = wrapper.find('button');
     const status = SORT_MODE_OPTIONS.find((o) => o.value === 'status')!;
-    expect(trigger.attributes('title')).toBe(`Sort: ${status.label}`);
+    expect(trigger.attributes('title')).toBe(`排序：${status.label}`);
     expect(trigger.findAll('svg')[0].findAll('path').map((p) => p.attributes('d'))).toEqual(status.icon.split('|'));
   });
 

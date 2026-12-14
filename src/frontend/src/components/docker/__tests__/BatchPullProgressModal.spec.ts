@@ -247,7 +247,7 @@ describe('BatchPullProgressModal', () => {
     await settle();
 
     expect(pending[1].url).toContain('action=pull');
-    const recreate = wrapper.findAll('button').find((b) => b.text() === 'Recreate');
+    const recreate = wrapper.findAll('button').find((b) => b.text() === '重建');
     expect(recreate).toBeDefined();
 
     await recreate!.trigger('click');
@@ -267,7 +267,7 @@ describe('BatchPullProgressModal', () => {
     expect(pending[4].url).toContain('compose-stream.php');
     expect(pending[4].url).toContain('action=up');
     // Offered once.
-    expect(wrapper.findAll('button').find((b) => b.text() === 'Recreate')).toBeUndefined();
+    expect(wrapper.findAll('button').find((b) => b.text() === '重建')).toBeUndefined();
     expect(wrapper.emitted('complete')).toHaveLength(2);
   });
 
@@ -281,7 +281,7 @@ describe('BatchPullProgressModal', () => {
     pending[0].finish();
     await settle();
 
-    expect(wrapper.findAll('button').find((b) => b.text() === 'Recreate')).toBeUndefined();
+    expect(wrapper.findAll('button').find((b) => b.text() === '重建')).toBeUndefined();
   });
 
   it('marks a unit failed when its container did not recreate', async () => {
@@ -297,7 +297,7 @@ describe('BatchPullProgressModal', () => {
     );
     await settle();
 
-    expect(wrapper.text()).toContain('Error');
+    expect(wrapper.text()).toContain('错误');
     expect(wrapper.text()).toContain('Failed to recreate web: port in use');
   });
 

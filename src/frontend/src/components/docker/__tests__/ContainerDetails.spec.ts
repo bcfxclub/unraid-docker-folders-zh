@@ -41,13 +41,13 @@ describe('ContainerDetails log pane', () => {
 
     expect(wrapper.text()).toContain('ready');
     expect(wrapper.text()).toContain('booting');
-    expect(wrapper.text()).not.toContain('No logs available.');
+    expect(wrapper.text()).not.toContain('暂无可用日志。');
   });
 
   it('shows the empty state when the container is simply quiet', () => {
     const wrapper = mountDetails({ logLines: [], logError: '' });
 
-    expect(wrapper.text()).toContain('No logs available.');
+    expect(wrapper.text()).toContain('暂无可用日志。');
   });
 
   it('shows the error instead of the empty state when Docker refused', () => {
@@ -59,7 +59,7 @@ describe('ContainerDetails log pane', () => {
     });
 
     expect(wrapper.text()).toContain('logging driver may not support reading logs');
-    expect(wrapper.text()).not.toContain('No logs available.');
+    expect(wrapper.text()).not.toContain('暂无可用日志。');
   });
 
   it('styles the error with the error token, not the muted one', () => {
@@ -73,7 +73,7 @@ describe('ContainerDetails log pane', () => {
   it('prefers the loading state over both', () => {
     const wrapper = mountDetails({ logLines: [], logError: 'stale error', logsLoading: true });
 
-    expect(wrapper.text()).toContain('Loading logs...');
+    expect(wrapper.text()).toContain('正在加载日志...');
     expect(wrapper.text()).not.toContain('stale error');
   });
 });
@@ -102,11 +102,11 @@ describe('ContainerDetails columns', () => {
   it('hides uptime and live counters for a stopped container', () => {
     const text = mountDetails({ isRunning: false, containerStats: stats }).text();
 
-    expect(text).not.toContain('Uptime');
-    expect(text).not.toContain('PIDs');
-    expect(text).not.toContain('Net I/O');
-    expect(text).toContain('Restarts');
-    expect(text).toContain('Log Size');
+    expect(text).not.toContain('运行时长');
+    expect(text).not.toContain('进程数');
+    expect(text).not.toContain('网络 I/O');
+    expect(text).toContain('重启次数');
+    expect(text).toContain('日志大小');
   });
 
   it('leaves room for stats a running container is still loading', () => {
@@ -168,14 +168,14 @@ function button(wrapper: ReturnType<typeof mountWithSchedules>['wrapper'], label
 }
 
 async function enterManage(wrapper: ReturnType<typeof mountWithSchedules>['wrapper']) {
-  await button(wrapper, 'Manage')!.trigger('click');
+  await button(wrapper, '管理')!.trigger('click');
 }
 
 describe('ContainerDetails schedules', () => {
   it('renders nothing when the container has no schedules', () => {
     const { wrapper } = mountWithSchedules([]);
 
-    expect(wrapper.text()).not.toContain('Schedules');
+    expect(wrapper.text()).not.toContain('计划任务');
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false);
   });
 
@@ -183,11 +183,11 @@ describe('ContainerDetails schedules', () => {
     const eightHoursOut = Math.floor(Date.now() / 1000) + 8 * 3600 + 60;
     const { wrapper } = mountWithSchedules([makeSchedule({ next_run_at: eightHoursOut })]);
 
-    expect(wrapper.text()).toContain('Schedules');
+    expect(wrapper.text()).toContain('计划任务');
     expect(wrapper.text()).toContain('Nightly backup');
     expect(wrapper.text()).toContain('backup');
     // Relative, not an absolute timestamp.
-    expect(wrapper.findAll('span').some((s) => /^in \d/.test(s.text()))).toBe(true);
+    expect(wrapper.findAll('span').some((s) => /^剩余 \d/.test(s.text()))).toBe(true);
     expect(wrapper.text()).not.toContain('0 3 * * *');
   });
 
@@ -198,7 +198,7 @@ describe('ContainerDetails schedules', () => {
     ]);
 
     expect(wrapper.text()).not.toContain('Someone elses job');
-    expect(wrapper.text()).not.toContain('Schedules');
+    expect(wrapper.text()).not.toContain('计划任务');
   });
 
   it('ignores stack schedules that happen to share the name', () => {
@@ -216,8 +216,8 @@ describe('ContainerDetails schedules', () => {
       makeSchedule({ enabled: false, next_run_at: 4102444800 }),
     ]);
 
-    expect(wrapper.findAll('span').some((s) => s.text() === 'disabled')).toBe(true);
-    expect(wrapper.text()).not.toContain('next');
+    expect(wrapper.findAll('span').some((s) => s.text() === '已停用')).toBe(true);
+    expect(wrapper.text()).not.toContain('剩余');
   });
 
   it('colors a failed last run with the error token', () => {
@@ -231,7 +231,7 @@ describe('ContainerDetails schedules', () => {
 
 /** Teleported modal markup outlives its wrapper, so clear it between tests. */
 function confirmButton() {
-  return [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Delete');
+  return [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === '删除');
 }
 
 describe('ContainerDetails schedules manage mode', () => {
@@ -243,7 +243,7 @@ describe('ContainerDetails schedules manage mode', () => {
     const { wrapper } = mountWithSchedules([makeSchedule()]);
 
     expect(wrapper.find('input[type="checkbox"]').attributes('disabled')).toBeDefined();
-    expect(button(wrapper, 'Manage')).toBeTruthy();
+    expect(button(wrapper, '管理')).toBeTruthy();
     expect(wrapper.find('[aria-label="Edit Nightly backup"]').exists()).toBe(false);
     expect(wrapper.find('[aria-label="Delete Nightly backup"]').exists()).toBe(false);
 
@@ -263,9 +263,9 @@ describe('ContainerDetails schedules manage mode', () => {
 
     // Staged only — the row reads as disabled but nothing has been sent.
     expect(bulk).not.toHaveBeenCalled();
-    expect(wrapper.findAll('span').some((s) => s.text() === 'disabled')).toBe(true);
+    expect(wrapper.findAll('span').some((s) => s.text() === '已停用')).toBe(true);
 
-    await button(wrapper, 'Done')!.trigger('click');
+    await button(wrapper, '完成')!.trigger('click');
 
     expect(bulk).toHaveBeenCalledTimes(1);
     expect(bulk).toHaveBeenCalledWith([{ id: 7, enabled: false }]);
@@ -282,7 +282,7 @@ describe('ContainerDetails schedules manage mode', () => {
     const boxes = wrapper.findAll('input[type="checkbox"]');
     await boxes[0].setValue(false);
     await boxes[1].setValue(true);
-    await button(wrapper, 'Done')!.trigger('click');
+    await button(wrapper, '完成')!.trigger('click');
 
     expect(bulk).toHaveBeenCalledTimes(1);
     expect(bulk).toHaveBeenCalledWith([
@@ -299,7 +299,7 @@ describe('ContainerDetails schedules manage mode', () => {
     const box = wrapper.find('input[type="checkbox"]');
     await box.setValue(false);
     await box.setValue(true);
-    await button(wrapper, 'Done')!.trigger('click');
+    await button(wrapper, '完成')!.trigger('click');
 
     expect(bulk).not.toHaveBeenCalled();
   });
@@ -310,11 +310,11 @@ describe('ContainerDetails schedules manage mode', () => {
 
     await enterManage(wrapper);
     await wrapper.find('input[type="checkbox"]').setValue(false);
-    await button(wrapper, 'Cancel')!.trigger('click');
+    await button(wrapper, '取消')!.trigger('click');
 
     expect(bulk).not.toHaveBeenCalled();
     // Back to the server value, and locked again.
-    expect(wrapper.findAll('span').some((s) => s.text() === 'disabled')).toBe(false);
+    expect(wrapper.findAll('span').some((s) => s.text() === '已停用')).toBe(false);
     expect(wrapper.find('input[type="checkbox"]').attributes('disabled')).toBeDefined();
   });
 
@@ -332,7 +332,7 @@ describe('ContainerDetails schedules manage mode', () => {
     // No confirmation is showing while the deletes are merely staged.
     expect(confirmButton()).toBeUndefined();
 
-    await button(wrapper, 'Done')!.trigger('click');
+    await button(wrapper, '完成')!.trigger('click');
 
     // Done alone must not delete — the confirmation is the gate.
     expect(del).not.toHaveBeenCalled();
@@ -354,7 +354,7 @@ describe('ContainerDetails schedules manage mode', () => {
     await enterManage(wrapper);
     await wrapper.find('input[type="checkbox"]').setValue(false);
     await wrapper.find('[aria-label="Delete A"]').trigger('click');
-    await button(wrapper, 'Done')!.trigger('click');
+    await button(wrapper, '完成')!.trigger('click');
 
     confirmButton()!.click();
     await nextTick();
@@ -368,11 +368,11 @@ describe('ContainerDetails schedules manage mode', () => {
 
     await enterManage(wrapper);
     await wrapper.find('input[type="checkbox"]').setValue(false);
-    await button(wrapper, 'Done')!.trigger('click');
+    await button(wrapper, '完成')!.trigger('click');
     await nextTick();
 
     expect(wrapper.text()).toContain('HTTP 500');
     // Still in manage mode so the staged changes aren't lost.
-    expect(button(wrapper, 'Done')).toBeTruthy();
+    expect(button(wrapper, '完成')).toBeTruthy();
   });
 });

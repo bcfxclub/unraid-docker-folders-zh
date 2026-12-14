@@ -69,9 +69,9 @@ describe('StacksPane', () => {
 
   it('names every folder the members live in', () => {
     const wrapper = mountPane();
-    expect(rowFor(wrapper, 'arr').text()).toContain('In Media, Downloads');
-    expect(rowFor(wrapper, 'monitoring').text()).toContain('In Unfoldered');
-    expect(rowFor(wrapper, 'paperless').text()).toContain('Not created');
+    expect(rowFor(wrapper, 'arr').text()).toContain('在 Media, Downloads 中');
+    expect(rowFor(wrapper, 'monitoring').text()).toContain('在 未分类 中');
+    expect(rowFor(wrapper, 'paperless').text()).toContain('未创建');
   });
 
   it('picks a stack, and clicking it again clears the filter', async () => {
@@ -86,35 +86,35 @@ describe('StacksPane', () => {
 
   it('emits the stack actions from its kebab', async () => {
     const wrapper = mountPane();
-    await wrapper.findAll('button').find((b) => b.attributes('title') === 'Actions for arr')!.trigger('click');
+    await wrapper.findAll('button').find((b) => b.attributes('title') === 'arr 的操作')!.trigger('click');
     const item = (label: string) => wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === label);
     // Same rule as the folder kebab: a running stack offers stop, not up.
-    expect(item('Stack Up')).toBeUndefined();
-    expect(item('Stop All')).toBeTruthy();
-    await item('Pull Latest Images')!.trigger('click');
+    expect(item('启动堆栈')).toBeUndefined();
+    expect(item('全部停止')).toBeTruthy();
+    await item('拉取最新镜像')!.trigger('click');
     expect(wrapper.emitted('compose-pull')).toEqual([['arr']]);
   });
 
   it('offers no Stack Down for a stack with no containers', async () => {
     const wrapper = mountPane();
-    await wrapper.findAll('button').find((b) => b.attributes('title') === 'Actions for paperless')!.trigger('click');
+    await wrapper.findAll('button').find((b) => b.attributes('title') === 'paperless 的操作')!.trigger('click');
     const labels = wrapper.findAll('.kebab-menu-item').map((el) => el.text().trim());
-    expect(labels).toContain('Stack Up');
-    expect(labels).not.toContain('Stack Down');
-    expect(labels).not.toContain('Stop All');
+    expect(labels).toContain('启动堆栈');
+    expect(labels).not.toContain('停止堆栈');
+    expect(labels).not.toContain('全部停止');
   });
 
   it('runs Stop All through the shared stack action, and emits Stack Down for App to confirm', async () => {
     const compose = useComposeStore();
     compose.runStackAction = vi.fn(async () => {});
     const wrapper = mountPane();
-    const openMenu = () => wrapper.findAll('button').find((b) => b.attributes('title') === 'Actions for arr')!.trigger('click');
+    const openMenu = () => wrapper.findAll('button').find((b) => b.attributes('title') === 'arr 的操作')!.trigger('click');
     const item = (label: string) => wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === label)!;
     await openMenu();
-    await item('Stop All').trigger('click');
+    await item('全部停止').trigger('click');
     expect(compose.runStackAction).toHaveBeenCalledWith('arr', 'stop');
     await openMenu();
-    await item('Stack Down').trigger('click');
+    await item('停止堆栈').trigger('click');
     expect(wrapper.emitted('compose-down')).toEqual([['arr']]);
   });
 

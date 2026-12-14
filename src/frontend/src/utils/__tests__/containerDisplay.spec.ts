@@ -16,7 +16,7 @@ describe('containerStatus', () => {
   it('marks a healthy running container as success', () => {
     expect(containerStatus({ state: 'running', status: 'Up 2 hours (healthy)' }, true)).toEqual({
       halo: 'status-halo-success',
-      tooltip: 'Running (healthy)',
+      tooltip: '运行中（健康）',
       crashed: false,
     });
   });
@@ -28,15 +28,15 @@ describe('containerStatus', () => {
   it('ignores health when the setting is off', () => {
     expect(containerStatus({ state: 'running', status: 'Up 2 hours' }, false)).toEqual({
       halo: 'status-halo-success',
-      tooltip: 'Running',
+      tooltip: '运行中',
       crashed: false,
     });
   });
 
   it.each([
-    ['paused', 'status-halo-warning', 'Paused'],
-    ['exited', 'status-halo-error', 'Exited'],
-    ['created', 'status-halo-muted', 'Created'],
+    ['paused', 'status-halo-warning', '已暂停'],
+    ['exited', 'status-halo-error', '已退出'],
+    ['created', 'status-halo-muted', '已创建'],
   ])('maps %s', (state, halo, tooltip) => {
     expect(containerStatus({ state, status: '' }, true)).toEqual({ halo, tooltip, crashed: false });
   });
@@ -79,11 +79,11 @@ describe('exit codes', () => {
     expect(isCrashedContainer({ state: 'exited', status, oomKilled: false })).toBe(false);
     expect(containerStatus({ state: 'exited', status, oomKilled: true }, true)).toEqual({
       halo: 'status-halo-error',
-      tooltip: 'Crashed (out of memory)',
+      tooltip: '已崩溃（内存不足）',
       crashed: true,
     });
     expect(containerStatus({ state: 'restarting', status: 'Restarting (137) 5 seconds ago', oomKilled: true }, true).tooltip).toBe(
-      'Crashing, restarting (out of memory)',
+      '正在崩溃，重启中（内存不足）',
     );
   });
 
@@ -94,43 +94,43 @@ describe('exit codes', () => {
     expect(isRunningContainer({ state: 'running' })).toBe(true);
     expect(containerStatus(ghost, true)).toEqual({
       halo: 'status-halo-error',
-      tooltip: 'Crashed, though Docker still lists it as running',
+      tooltip: '已崩溃，尽管 Docker 仍将其列为运行中',
       crashed: true,
     });
   });
 
   it('warns about a running container whose ports went dark', () => {
-    expect(containerPortProblem({ state: 'running', closedPorts: [5432] })).toBe('nothing listens on port 5432');
+    expect(containerPortProblem({ state: 'running', closedPorts: [5432] })).toBe('没有任何进程监听 端口 5432');
     expect(containerPortProblem({ state: 'exited', closedPorts: [5432] })).toBeNull();
     expect(containerPortProblem({ state: 'running', closedPorts: [80, 443], unpublishedPorts: [8080] })).toBe(
-      'nothing listens on ports 80, 443; host port 8080 not published',
+      '没有任何进程监听 端口 80, 443; 主机端口 8080 未发布',
     );
     expect(containerPortProblem({ state: 'running', closedPorts: [], unpublishedPorts: [] })).toBeNull();
     expect(containerStatus({ state: 'running', status: 'Up 2 hours', unpublishedPorts: [5432] }, true)).toEqual({
       halo: 'status-halo-warning',
-      tooltip: 'Running, but host port 5432 not published',
+      tooltip: '运行中，但 主机端口 5432 未发布',
       crashed: false,
     });
   });
 
   it('marks a dead container as crashed, with no code', () => {
-    expect(containerStatus({ state: 'dead', status: 'Dead' }, true)).toEqual({ halo: 'status-halo-error', tooltip: 'Dead', crashed: true });
+    expect(containerStatus({ state: 'dead', status: 'Dead' }, true)).toEqual({ halo: 'status-halo-error', tooltip: '已失效', crashed: true });
   });
 
   it('says crashed, with the code, in the tooltip', () => {
     expect(containerStatus({ state: 'exited', status: 'Exited (1) 12 hours ago' }, true)).toEqual({
       halo: 'status-halo-error',
-      tooltip: 'Crashed (exit code 1)',
+      tooltip: '已崩溃（退出码 1）',
       crashed: true,
     });
     expect(containerStatus({ state: 'restarting', status: 'Restarting (1) 5 seconds ago' }, true)).toEqual({
       halo: 'status-halo-error',
-      tooltip: 'Crashing, restarting (exit code 1)',
+      tooltip: '正在崩溃，重启中（退出码 1）',
       crashed: true,
     });
     expect(containerStatus({ state: 'exited', status: 'Exited (0) 2 days ago' }, true)).toEqual({
       halo: 'status-halo-error',
-      tooltip: 'Exited',
+      tooltip: '已退出',
       crashed: false,
     });
   });

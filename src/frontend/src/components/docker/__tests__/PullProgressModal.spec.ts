@@ -44,7 +44,7 @@ async function mountOpen(props: Record<string, unknown> = {}) {
 }
 
 const recreateButton = (wrapper: Awaited<ReturnType<typeof mountOpen>>) =>
-  wrapper.findAll('button').find((b) => b.text() === 'Recreate');
+  wrapper.findAll('button').find((b) => b.text() === '重建');
 
 describe('PullProgressModal', () => {
   beforeEach(() => {
@@ -95,7 +95,7 @@ describe('PullProgressModal', () => {
 
     expect(mocks.pull).toHaveBeenCalledTimes(1);
     expect(mocks.pull.mock.calls[0][1]).toEqual({ containerIds: ['id-web'], recreateOnly: true });
-    expect(wrapper.text()).toContain('Apply Update');
+    expect(wrapper.text()).toContain('应用更新');
     expect(wrapper.text()).toContain('web updated successfully');
     expect(recreateButton(wrapper)).toBeUndefined();
   });

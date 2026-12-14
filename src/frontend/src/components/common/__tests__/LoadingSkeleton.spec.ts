@@ -7,7 +7,7 @@ describe('LoadingSkeleton', () => {
     const wrapper = mount(LoadingSkeleton, { props: { view: 'grid' } });
     const status = wrapper.find('[role="status"]');
     expect(status.attributes('aria-busy')).toBe('true');
-    expect(status.text()).toContain('Loading...');
+    expect(status.text()).toContain('加载中...');
   });
 
   it('shows cards in grid view and rows in list view', () => {

@@ -135,7 +135,7 @@ describe('ContainerCard inline logs with a live backend', () => {
     logs.mockResolvedValue({ ok: true, status: 200, data: { logs: '' } });
     const wrapper = await mountStopped({ state: 'exited' });
 
-    expect(wrapper.find('.log-pane').text()).toContain('No logs available.');
+    expect(wrapper.find('.log-pane').text()).toContain('暂无可用日志。');
   });
 
   it('switches to the one-time stopped tail when the container stops with the pane open', async () => {

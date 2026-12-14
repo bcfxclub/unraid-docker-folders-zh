@@ -41,7 +41,7 @@ describe('compose store – action availability', () => {
     const store = useComposeStore();
     expect(store.statusChecked).toBe(false);
     expect(store.composeActionsDisabled).toBe(true);
-    expect(store.composeDisabledReason).toBe('Checking Docker Compose availability...');
+    expect(store.composeDisabledReason).toBe('正在检查 Docker Compose 可用性...');
   });
 
   it('enables actions once compose is confirmed available', async () => {
@@ -63,7 +63,7 @@ describe('compose store – action availability', () => {
     await store.fetchStatus();
 
     expect(store.composeActionsDisabled).toBe(true);
-    expect(store.composeDisabledReason).toBe('Docker Compose is not installed');
+    expect(store.composeDisabledReason).toBe('Docker Compose 未安装');
   });
 
   it('explains that the compose.manager plugin is what disabled management', async () => {
@@ -76,7 +76,7 @@ describe('compose store – action availability', () => {
 
     expect(store.composeActionsDisabled).toBe(true);
     expect(store.composeDisabledReason).toBe(
-      'Disabled: the Compose Manager plugin is installed'
+      '已禁用：已安装 Compose Manager 插件'
     );
   });
 

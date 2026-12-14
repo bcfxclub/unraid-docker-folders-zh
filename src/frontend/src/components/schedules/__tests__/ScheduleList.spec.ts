@@ -57,22 +57,22 @@ describe('ScheduleList runner warning', () => {
   it('stays quiet while the runner is ticking', () => {
     const { wrapper } = mountList(freshRunner());
 
-    expect(rootText()).not.toContain('Scheduled actions are not running');
+    expect(rootText()).not.toContain('计划任务未运行');
     wrapper.unmount();
   });
 
   it('warns when the heartbeat has gone stale', () => {
     const { wrapper } = mountList(freshRunner({ stale: true, last_tick: Math.floor(Date.now() / 1000) - 900 }));
 
-    expect(rootText()).toContain('Scheduled actions are not running');
-    expect(rootText()).toContain('The schedule runner last ran at');
+    expect(rootText()).toContain('计划任务未运行');
+    expect(rootText()).toContain('计划任务运行器上次运行时间为');
     wrapper.unmount();
   });
 
   it('warns when the cron entry is missing outright', () => {
     const { wrapper } = mountList(freshRunner({ cron_installed: false, stale: true, last_tick: null }));
 
-    expect(rootText()).toContain('The cron entry that runs schedules is missing, and it could not be reinstalled.');
+    expect(rootText()).toContain('运行计划任务的 Cron 条目已缺失，且无法重新安装。');
     wrapper.unmount();
   });
 
@@ -81,7 +81,7 @@ describe('ScheduleList runner warning', () => {
     // flash on every open of the modal.
     const { wrapper } = mountList(null);
 
-    expect(rootText()).not.toContain('Scheduled actions are not running');
+    expect(rootText()).not.toContain('计划任务未运行');
     wrapper.unmount();
   });
 
@@ -93,7 +93,7 @@ describe('ScheduleList runner warning', () => {
       [makeSchedule({ enabled: false })],
     );
 
-    expect(rootText()).not.toContain('Scheduled actions are not running');
+    expect(rootText()).not.toContain('计划任务未运行');
     wrapper.unmount();
   });
 
@@ -101,7 +101,7 @@ describe('ScheduleList runner warning', () => {
     const { wrapper } = mountList(freshRunner({ cron_installed: false, stale: true, last_tick: null }));
 
     const buttons = Array.from(document.getElementById(APP_ROOT)!.querySelectorAll('button'));
-    expect(buttons.some((b) => (b.textContent ?? '').includes('Reinstall'))).toBe(false);
+    expect(buttons.some((b) => (b.textContent ?? '').includes('重新安装'))).toBe(false);
     wrapper.unmount();
   });
 
@@ -111,8 +111,8 @@ describe('ScheduleList runner warning', () => {
       freshRunner({ cron_installed: true, repaired: true, stale: true, last_tick: null }),
     );
 
-    expect(rootText()).toContain('Schedule runner reinstalled');
-    expect(rootText()).toContain('has been put back');
+    expect(rootText()).toContain('计划任务运行器已重新安装');
+    expect(rootText()).toContain('现已恢复');
     expect(store.fetchSchedules).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(71000);
@@ -136,12 +136,12 @@ describe('ScheduleList Run now', () => {
     const { wrapper, store } = mountList(freshRunner());
     store.runScheduleNow = vi.fn().mockResolvedValue({ success: true });
 
-    rootQuery<HTMLButtonElement>('button[aria-label="Run now"]')!.click();
+    rootQuery<HTMLButtonElement>('button[aria-label="立即运行"]')!.click();
     await wrapper.vm.$nextTick();
 
     expect(store.runScheduleNow).not.toHaveBeenCalled();
-    expect(rootText()).toContain('Run Schedule Now');
-    expect(rootText()).toContain('This will restart container plex immediately.');
+    expect(rootText()).toContain('立即运行计划任务');
+    expect(rootText()).toContain('这将对 container plex 执行restart操作。');
     wrapper.unmount();
   });
 
@@ -149,10 +149,10 @@ describe('ScheduleList Run now', () => {
     const { wrapper, store } = mountList(freshRunner());
     store.runScheduleNow = vi.fn().mockResolvedValue({ success: true });
 
-    rootQuery<HTMLButtonElement>('button[aria-label="Run now"]')!.click();
+    rootQuery<HTMLButtonElement>('button[aria-label="立即运行"]')!.click();
     await wrapper.vm.$nextTick();
     const confirm = wrapper.findAllComponents({ name: 'ConfirmModal' })
-      .find((c) => c.props('title') === 'Run Schedule Now');
+      .find((c) => c.props('title') === '立即运行计划任务');
     expect(confirm).toBeTruthy();
     confirm!.vm.$emit('confirm');
     await wrapper.vm.$nextTick();

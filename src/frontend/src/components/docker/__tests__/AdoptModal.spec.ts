@@ -71,15 +71,15 @@ describe('AdoptModal', () => {
   it('says what adoption gives you, not only what it costs', () => {
     mountModal();
 
-    expect(bodyText()).toContain('Unraid manages this container');
-    expect(bodyText()).toContain('Edit form');
+    expect(bodyText()).toContain('接管后由 Unraid 管理此容器');
+    expect(bodyText()).toContain('编辑表单');
   });
 
   it('always says the container gets recreated', () => {
     mountModal();
 
-    expect(bodyText()).toContain('removes and recreates this container');
-    expect(bodyText()).toContain('outside a mount is lost');
+    expect(bodyText()).toContain('Unraid 会移除并重新创建此容器');
+    expect(bodyText()).toContain('任何写入挂载目录之外的数据都会丢失');
   });
 
   it('warns that a stopped container will be started', () => {
@@ -87,13 +87,13 @@ describe('AdoptModal', () => {
     // so a stopped container does not stay stopped.
     mountModal({ isRunning: false });
 
-    expect(bodyText()).toContain('it will be started');
+    expect(bodyText()).toContain('接管后将被启动');
   });
 
   it('does not mention starting when the container is already running', () => {
     mountModal({ isRunning: true });
 
-    expect(bodyText()).not.toContain('it will be started');
+    expect(bodyText()).not.toContain('接管后将被启动');
   });
 
   it('summarises what will be sent', () => {
@@ -121,13 +121,13 @@ describe('AdoptModal', () => {
     });
 
     expect(bodyText()).toContain('ipvlan');
-    expect(bodyText()).toContain('does not publish ports');
+    expect(bodyText()).toContain('Unraid 不会发布端口');
   });
 
   it('stays quiet about publishing on a bridge network', () => {
     mountModal();
 
-    expect(bodyText()).not.toContain('does not publish ports');
+    expect(bodyText()).not.toContain('Unraid 不会发布端口');
   });
 
   it('does not warn about publishing when there are no ports at all', () => {
@@ -135,32 +135,32 @@ describe('AdoptModal', () => {
       data: fields({ portsPublished: false, networkDriver: 'host', configs: [] }),
     });
 
-    expect(bodyText()).not.toContain('does not publish ports');
+    expect(bodyText()).not.toContain('Unraid 不会发布端口');
   });
 
   it('lists settings that could not be mapped', () => {
     mountModal({ data: fields({ unmapped: ['--tmpfs (/run)'] }) });
 
     expect(bodyText()).toContain('--tmpfs (/run)');
-    expect(bodyText()).toContain('no Unraid field');
+    expect(bodyText()).toContain('没有对应的 Unraid 字段');
   });
 
   it('says so when the image could not be read', () => {
     mountModal({ data: fields({ imageEnvKnown: false }) });
 
-    expect(bodyText()).toContain('image could not be read');
+    expect(bodyText()).toContain('该镜像无法读取');
   });
 
   it('disables both actions until the field set arrives', () => {
     mountModal({ data: null });
 
     const buttons = Array.from(target.querySelectorAll('button'));
-    const adopt = buttons.find((b) => b.textContent?.trim() === 'Adopt')!;
-    const dryRun = buttons.find((b) => b.textContent?.trim() === 'Dry Run')!;
+    const adopt = buttons.find((b) => b.textContent?.trim() === '接管')!;
+    const dryRun = buttons.find((b) => b.textContent?.trim() === '试运行')!;
 
     expect(adopt.disabled).toBe(true);
     expect(dryRun.disabled).toBe(true);
-    expect(bodyText()).toContain('Reading the container');
+    expect(bodyText()).toContain('正在读取容器');
   });
 
   it('shows a fetch failure instead of a summary', () => {
@@ -250,7 +250,7 @@ describe('AdoptModal – parent-window (iframe) path', () => {
     // the loading line for the whole summary. The modal re-opens instead.
     const wrapper = mountModal({ data: null });
     expect(opens()).toHaveLength(1);
-    expect(JSON.stringify(opens()[0].modal.fields)).toContain('Reading the container');
+    expect(JSON.stringify(opens()[0].modal.fields)).toContain('正在读取容器');
 
     await wrapper.setProps({ data: fields() });
 

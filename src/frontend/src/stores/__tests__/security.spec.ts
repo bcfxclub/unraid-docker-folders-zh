@@ -187,8 +187,8 @@ describe('security store', () => {
     // 'other' sees 8123 held by homeassistant and must move up.
     const finding = security.findings(docker.containers[1])[0];
     expect(finding.detail).toEqual([
-      { remove: 'Network Type: host', add: 'Network Type: bridge' },
-      { add: '8124:8123', addNote: 'homeassistant is using 8123, so this moves up to 8124.' },
+      { remove: '网络类型：host', add: '网络类型：bridge' },
+      { add: '8124:8123', addNote: 'homeassistant 正在使用 8123，因此这里上移到 8124。' },
     ]);
   });
 });

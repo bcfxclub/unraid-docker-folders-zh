@@ -77,7 +77,7 @@ const groupNames = (w: VueWrapper) => w.findAll('section [role="button"] .font-s
 const rowNames = (w: VueWrapper) => w.findAll('.widget-row span.truncate').map((e) => e.text());
 
 async function openMenu(w: VueWrapper, name: string) {
-  await w.find(`button[title="Actions for ${name}"]`).trigger('click');
+  await w.find(`button[title="${name} 的操作"]`).trigger('click');
   await flushPromises();
   return w.findAll('.kebab-menu-item');
 }
@@ -111,7 +111,7 @@ describe('WidgetApp', () => {
 
   it('lists folders in order with their members, then an Other group', async () => {
     const { wrapper } = await mountWidget(containers, [makeFolder(['sonarr', 'plex'])]);
-    expect(groupNames(wrapper)).toEqual(['Media', 'Other']);
+    expect(groupNames(wrapper)).toEqual(['Media', '其他']);
     expect(rowNames(wrapper)).toEqual(['sonarr', 'plex', 'redis']);
     expect(wrapper.text()).toContain('1/2');
   });
@@ -124,11 +124,11 @@ describe('WidgetApp', () => {
   it('filters rows by name or image and drops groups with no match', async () => {
     const { wrapper } = await mountWidget(containers, [makeFolder(['plex', 'sonarr'])]);
     await wrapper.find('input').setValue('redis:');
-    expect(groupNames(wrapper)).toEqual(['Other']);
+    expect(groupNames(wrapper)).toEqual(['其他']);
     expect(rowNames(wrapper)).toEqual(['redis']);
 
     await wrapper.find('input').setValue('zzz');
-    expect(wrapper.text()).toContain('No containers match.');
+    expect(wrapper.text()).toContain('没有匹配的容器。');
   });
 
   it('expands collapsed groups while searching', async () => {
@@ -169,14 +169,14 @@ describe('WidgetApp', () => {
 
   it('opens the settings panel on a message from the dashboard page', async () => {
     const { wrapper } = await mountWidget(containers, []);
-    expect(wrapper.text()).not.toContain('Widget settings');
+    expect(wrapper.text()).not.toContain('小组件设置');
     window.dispatchEvent(new MessageEvent('message', {
       data: { type: 'docker-folders-widget-settings' },
       origin: window.location.origin,
       source: window.parent,
     }));
     await flushPromises();
-    expect(wrapper.text()).toContain('Widget settings');
+    expect(wrapper.text()).toContain('小组件设置');
   });
 
   it('ignores a settings message from another origin', async () => {
@@ -187,7 +187,7 @@ describe('WidgetApp', () => {
       source: window.parent,
     }));
     await flushPromises();
-    expect(wrapper.text()).not.toContain('Widget settings');
+    expect(wrapper.text()).not.toContain('小组件设置');
   });
 
   it('hides stopped containers and saves the choice from the panel', async () => {
@@ -198,7 +198,7 @@ describe('WidgetApp', () => {
       source: window.parent,
     }));
     await flushPromises();
-    const hideStopped = wrapper.findAll('label').find((l) => l.text() === 'Hide stopped containers')!;
+    const hideStopped = wrapper.findAll('label').find((l) => l.text() === '隐藏已停止的容器')!;
     await hideStopped.find('input').setValue(true);
 
     expect(rowNames(wrapper)).toEqual(['plex', 'redis']);
@@ -214,16 +214,16 @@ describe('WidgetApp', () => {
       makeContainer({ id: 'c4', name: 'radarr', image: 'linuxserver/radarr', state: 'exited', webui: 'http://[IP]:7878' }),
     ];
     const { wrapper } = await mountWidget(withStopped, []);
-    expect(wrapper.find('a[title="Open WebUI for plex"]').attributes('href')).toBe(`http://${window.location.hostname}:32400/web`);
+    expect(wrapper.find('a[title="打开 plex 的 WebUI"]').attributes('href')).toBe(`http://${window.location.hostname}:32400/web`);
     // Every row keeps the icon column, so the kebab menus line up down the tile.
-    expect(wrapper.findAll('.widget-row a[title^="Open WebUI"], .widget-row span[title*="WebUI"]')).toHaveLength(withStopped.length);
-    expect(wrapper.find('span[title="radarr is not running, so its WebUI is unavailable."]').exists()).toBe(true);
-    expect(wrapper.findAll('span[title^="No WebUI configured"]')).toHaveLength(2);
+    expect(wrapper.findAll('.widget-row a[title^="打开"], .widget-row span[title*="WebUI"]')).toHaveLength(withStopped.length);
+    expect(wrapper.find('span[title="radarr 未运行，因此其 WebUI 不可用。"]').exists()).toBe(true);
+    expect(wrapper.findAll('span[title^="未配置 WebUI"]')).toHaveLength(2);
     wrapper.unmount();
 
     saveSettings({ startCollapsed: false, showWebui: false });
     const second = await mountWidget(withStopped, []);
-    expect(second.wrapper.find('a[title="Open WebUI for plex"]').exists()).toBe(false);
+    expect(second.wrapper.find('a[title="打开 plex 的 WebUI"]').exists()).toBe(false);
     expect(second.wrapper.findAll('span[title*="WebUI"]')).toHaveLength(0);
   });
 
@@ -237,7 +237,7 @@ describe('WidgetApp', () => {
   it('offers Stop, Edit and Logs for a running managed container', async () => {
     const { wrapper, dockerStore } = await mountWidget(containers, []);
     const items = await openMenu(wrapper, 'plex');
-    expect(items.map((i) => i.text())).toEqual(['Stop', 'Edit', 'Logs']);
+    expect(items.map((i) => i.text())).toEqual(['停止', '编辑', '日志']);
 
     await items[0].trigger('click');
     await flushPromises();
@@ -247,7 +247,7 @@ describe('WidgetApp', () => {
   it('offers Start for a stopped container', async () => {
     const { wrapper, dockerStore } = await mountWidget(containers, []);
     const items = await openMenu(wrapper, 'sonarr');
-    expect(items[0].text()).toBe('Start');
+    expect(items[0].text()).toBe('启动');
     await items[0].trigger('click');
     await flushPromises();
     expect(dockerStore.startContainer).toHaveBeenCalledWith('c2');
@@ -262,7 +262,7 @@ describe('WidgetApp', () => {
     });
     const { wrapper } = await mountWidget([compose], []);
     const items = await openMenu(wrapper, 'app');
-    expect(items.map((i) => i.text())).toEqual(['Stop', 'Edit']);
+    expect(items.map((i) => i.text())).toEqual(['停止', '编辑']);
     expect(items[1].attributes('disabled')).toBeDefined();
   });
 
@@ -294,16 +294,16 @@ describe('WidgetApp', () => {
       });
       expect(wrapper.findAll('.widget-row')).toHaveLength(0);
       const total = wrapper.find('.widget-total');
-      expect(total.text()).toContain('All running');
-      expect(total.text()).toContain('2 containers');
+      expect(total.text()).toContain('全部运行中');
+      expect(total.text()).toContain('2 容器');
       // (300 + 100) / 4 cores, and 4 GB of 16 GB, each on its own arc.
       const arcs = total.findAll('.widget-arc');
-      expect(arcs.map((a) => a.text())).toEqual(['100.0%CPUof 4 cores', '25.0%Memory4.0 GB / 16.0 GB']);
+      expect(arcs.map((a) => a.text())).toEqual(['100.0%CPU占 4 核', '25.0%内存4.0 GB / 16.0 GB']);
       expect(arcs[0].find('.arc-fill').attributes('stroke-dasharray')).toBe('100 100');
       expect(arcs[0].find('.arc-fill').classes()).toContain('text-error');
       expect(arcs[1].find('.arc-fill').attributes('stroke-dasharray')).toBe('25 100');
       expect(arcs[1].find('.arc-fill').classes()).toContain('text-success');
-      expect(total.attributes('title')).toBe('CPU 100.0% of 4 cores · Memory 4.0 GB / 16.0 GB');
+      expect(total.attributes('title')).toBe('CPU 100.0% 4 核 · 内存 4.0 GB / 16.0 GB');
       expect(statsStore.registerVisible).toHaveBeenCalledWith('c1');
       expect(statsStore.registerVisible).toHaveBeenCalledWith('c3');
       expect(statsStore.registerVisible).not.toHaveBeenCalledWith('c2');
@@ -347,19 +347,19 @@ describe('WidgetApp', () => {
   describe('tags', () => {
     it('shows Update only when update checks are on', async () => {
       const { wrapper } = await mountWidget(containers, [makeFolder(['plex'])], { updates: ['linuxserver/plex'], enableUpdateChecks: true });
-      expect(rowText(wrapper, 'plex')).toContain('Update');
-      expect(wrapper.find('section [role="button"]').text()).toContain('1 update');
+      expect(rowText(wrapper, 'plex')).toContain('更新');
+      expect(wrapper.find('section [role="button"]').text()).toContain('1 更新');
       wrapper.unmount();
 
       const off = await mountWidget(containers, [], { updates: ['linuxserver/plex'] });
-      expect(rowText(off.wrapper, 'plex')).not.toContain('Update');
+      expect(rowText(off.wrapper, 'plex')).not.toContain('更新');
     });
 
     it('shows a restart tag at 3 restarts, not at 2', async () => {
       saveSettings({ startCollapsed: false, showStats: true });
       const { wrapper } = await mountWidget(containers, [], { stats: { c1: { restartCount: 3 }, c3: { restartCount: 2 } } });
-      expect(rowText(wrapper, 'plex')).toContain('3 rst');
-      expect(rowText(wrapper, 'redis')).not.toContain('rst');
+      expect(rowText(wrapper, 'plex')).toContain('3 次重启');
+      expect(rowText(wrapper, 'redis')).not.toContain('次重启');
     });
 
     it('shows Failed for a failed container or stack schedule, not a disabled one', async () => {
@@ -371,19 +371,19 @@ describe('WidgetApp', () => {
           { target_type: 'container', target_id: 'redis', enabled: false },
         ],
       });
-      expect(rowText(wrapper, 'plex')).toContain('Failed');
-      expect(rowText(wrapper, 'app')).toContain('Failed');
-      expect(rowText(wrapper, 'redis')).not.toContain('Failed');
-      expect(wrapper.find('section [role="button"]').text()).toContain('2 failed');
+      expect(rowText(wrapper, 'plex')).toContain('失败');
+      expect(rowText(wrapper, 'app')).toContain('失败');
+      expect(rowText(wrapper, 'redis')).not.toContain('失败');
+      expect(wrapper.find('section [role="button"]').text()).toContain('2 失败');
     });
 
     it('shows Crashed for a container that exited with an error, not one that was stopped', async () => {
       const pg = makeContainer({ id: 'c5', name: 'pg', state: 'exited', status: 'Exited (1) 12 hours ago' });
       const web = makeContainer({ id: 'c6', name: 'web', state: 'exited', status: 'Exited (0) 2 days ago' });
       const { wrapper } = await mountWidget([pg, web], [makeFolder(['pg', 'web'])]);
-      expect(rowText(wrapper, 'pg')).toContain('Crashed');
-      expect(rowText(wrapper, 'web')).not.toContain('Crashed');
-      expect(wrapper.find('section [role="button"]').text()).toContain('1 crashed');
+      expect(rowText(wrapper, 'pg')).toContain('已崩溃');
+      expect(rowText(wrapper, 'web')).not.toContain('已崩溃');
+      expect(wrapper.find('section [role="button"]').text()).toContain('1 已崩溃');
     });
 
     it('keeps a crash in view with tags off and stopped containers hidden', async () => {
@@ -392,8 +392,8 @@ describe('WidgetApp', () => {
       const web = makeContainer({ id: 'c6', name: 'web', state: 'exited', status: 'Exited (0) 2 days ago' });
       const { wrapper } = await mountWidget([pg, web], [makeFolder(['pg', 'web'])]);
       expect(rowNames(wrapper)).toEqual(['pg']);
-      expect(rowText(wrapper, 'pg')).toContain('Crashed');
-      expect(wrapper.find('section [role="button"]').text()).toContain('1 crashed');
+      expect(rowText(wrapper, 'pg')).toContain('已崩溃');
+      expect(wrapper.find('section [role="button"]').text()).toContain('1 已崩溃');
     });
 
     it('loads schedules and updates only while tags are on', async () => {
@@ -418,8 +418,8 @@ describe('WidgetApp', () => {
         schedules: [{ target_type: 'container', target_id: 'plex' }],
       });
       const text = rowText(wrapper, 'plex');
-      expect(text).not.toMatch(/Update|rst|Failed/);
-      expect(wrapper.find('section [role="button"]').text()).not.toMatch(/update|failed/);
+      expect(text).not.toMatch(/更新|次重启|失败/);
+      expect(wrapper.find('section [role="button"]').text()).not.toMatch(/更新|失败/);
     });
   });
 });

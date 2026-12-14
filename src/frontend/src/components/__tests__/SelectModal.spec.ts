@@ -39,7 +39,7 @@ describe('SelectModal', () => {
 
   it('emits cancel from the Cancel button', async () => {
     const wrapper = mountSelect();
-    const cancel = wrapper.findAll('button').find((b) => b.text() === 'Cancel')!;
+    const cancel = wrapper.findAll('button').find((b) => b.text() === '取消')!;
     await cancel.trigger('click');
     expect(wrapper.emitted('cancel')).toHaveLength(1);
   });

@@ -66,7 +66,7 @@ describe('ScheduleForm quiesce mode', () => {
     await reportDatabase(wrapper);
 
     expect(quiesce(wrapper)).toBe('pause');
-    expect(wrapper.text()).toContain('so this was set to Pause');
+    expect(wrapper.text()).toContain('因此已自动设为暂停');
   });
 
   it('stays on leave running when no database is found', async () => {
@@ -74,7 +74,7 @@ describe('ScheduleForm quiesce mode', () => {
     await reportDatabase(wrapper, false);
 
     expect(quiesce(wrapper)).toBe('none');
-    expect(wrapper.text()).not.toContain('so this was set to Pause');
+    expect(wrapper.text()).not.toContain('因此已自动设为暂停');
   });
 
   it('leaves a hand-picked mode alone and warns instead', async () => {
@@ -87,7 +87,7 @@ describe('ScheduleForm quiesce mode', () => {
     await reportDatabase(wrapper);
 
     expect(quiesce(wrapper)).toBe('none');
-    expect(wrapper.text()).toContain('can produce a backup that does not restore');
+    expect(wrapper.text()).toContain('可能产生无法恢复的备份');
   });
 
   it('does not overrule a mode the user already chose', async () => {
@@ -135,7 +135,7 @@ describe('ScheduleForm quiesce mode', () => {
     wrapper.findAllComponents(PathSuggestInput)[0].vm.$emit('update:modelValue', '/config');
     await wrapper.vm.$nextTick();
 
-    await wrapper.findAll('button').filter((b) => b.text() === 'Create')[0].trigger('click');
+    await wrapper.findAll('button').filter((b) => b.text() === '创建')[0].trigger('click');
     await wrapper.vm.$nextTick();
 
     const sent = create.mock.calls[0][0] as { backup_config: { quiesce: string } };
@@ -173,12 +173,12 @@ describe('ScheduleForm update action', () => {
 
   it('shows the help line only once Update is chosen', async () => {
     const wrapper = mountForm();
-    expect(wrapper.text()).not.toContain('Checks for a newer image');
+    expect(wrapper.text()).not.toContain('检查是否有更新的镜像');
 
     await chooseAction(wrapper, 'update');
-    expect(wrapper.text()).toContain('Checks for a newer image');
-    expect(wrapper.text()).toContain('A run more than');
-    expect(wrapper.text()).toContain('5 minutes late is skipped');
+    expect(wrapper.text()).toContain('检查是否有更新的镜像');
+    expect(wrapper.text()).toContain('延迟超过 5 分钟');
+    expect(wrapper.text()).toContain('将被跳过');
   });
 
   it('defaults a new schedule to the hourly preset when switched to Update', async () => {
@@ -252,9 +252,9 @@ function button(wrapper: VueWrapper, text: string) {
 }
 
 async function loadAndCreate(wrapper: VueWrapper) {
-  await button(wrapper, 'Load databases').trigger('click');
+  await button(wrapper, '加载数据库').trigger('click');
   await flushPromises();
-  await button(wrapper, 'Create').trigger('click');
+  await button(wrapper, '创建').trigger('click');
   await flushPromises();
 }
 
@@ -270,7 +270,7 @@ describe('ScheduleForm Postgres mode', () => {
     await flushPromises();
 
     expect(pgMode(wrapper)).toBe(true);
-    expect(wrapper.text()).toContain('Postgres detected');
+    expect(wrapper.text()).toContain('已检测到 Postgres');
     expect(wrapper.find('[id$="-quiesce"]').exists()).toBe(false);
     expect(wrapper.findAllComponents(PathSuggestInput)).toHaveLength(1); // destination only
     expect(wrapper.text()).toContain('POSTGRES_USER (app)');
@@ -293,16 +293,16 @@ describe('ScheduleForm Postgres mode', () => {
     await flushPromises();
 
     expect(wrapper.find('[id$="-pg-user"]').exists()).toBe(false);
-    expect(button(wrapper, 'Create').attributes('disabled')).toBeDefined();
+    expect(button(wrapper, '创建').attributes('disabled')).toBeDefined();
 
-    await button(wrapper, 'Load databases').trigger('click');
+    await button(wrapper, '加载数据库').trigger('click');
     await flushPromises();
     expect(sentTo('postgres_databases')).toEqual({ target_type: 'container', target_id: 'db', credentials: 'env' });
-    expect(wrapper.text()).toContain('Found 2 databases');
+    expect(wrapper.text()).toContain('找到 2 个数据库');
 
     // Untick "postgres", keep "app".
     await wrapper.find('[id$="-pg-db-postgres"]').setValue(false);
-    await button(wrapper, 'Create').trigger('click');
+    await button(wrapper, '创建').trigger('click');
     await flushPromises();
 
     const sent = create.mock.calls[0][0] as unknown as { backup_config: Record<string, unknown> };
@@ -354,8 +354,8 @@ describe('ScheduleForm Postgres mode', () => {
     const wrapper = mountForm({ targetId: 'db', editId: 7 });
     await flushPromises();
 
-    expect(wrapper.find('[id$="-pg-password"]').attributes('placeholder')).toContain('Saved');
-    await button(wrapper, 'Update').trigger('click');
+    expect(wrapper.find('[id$="-pg-password"]').attributes('placeholder')).toContain('已保存');
+    await button(wrapper, '更新').trigger('click');
     await flushPromises();
 
     const sent = update.mock.calls[0][1] as unknown as { backup_config: { postgres: Record<string, unknown> } };
