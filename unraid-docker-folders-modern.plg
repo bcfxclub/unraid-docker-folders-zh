@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name "unraid-docker-folders-modern">
 <!ENTITY author "rizowski">
-<!ENTITY version "2026.10.30.4">
-<!ENTITY md5 "b36bbc91b817979008e3da1538c7cfe2">
+<!ENTITY version "2026.10.30.5">
+<!ENTITY md5 "84b4cbf936ff44493788869977369995">
 <!ENTITY launch "Docker">
 <!ENTITY plugdir "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github "bcfxclub/unraid-docker-folders-zh">
@@ -19,6 +19,9 @@
 
 <CHANGES>
 **Docker 文件夹（简体中文版）** — 使用现代化的 Vue 3 界面、实时资源统计与实时更新，通过拖拽将 Docker 容器整理到文件夹中进行管理。本版本已对插件界面（前端与设置页）进行简体中文汉化。
+
+###2026.10.30.5
+- **汉化补全：插件列表简介**。插件页里 Docker Folders 下方的英文简介（README）已译为简体中文，功能列表一并汉化，其余文件与上一版完全一致。
 
 ###2026.10.30.4
 - **汉化补全：Docker 容器状态文本**。容器卡片上 Docker 返回的运行状态（如 `Up About an hour (healthy)`、`Exited (137) 3 days ago`、`Paused`、`Created` 等）此前直接透传英文原文，未做汉化。现已新增 `translateDockerStatus` 翻译函数，覆盖"已运行 X 小时/天/周/个月/年"、"约 1 小时/分钟"、"已退出/重启中/已暂停/已创建/已失效"、"X 秒前/分钟前/小时前/天前/周前/年前"以及"（健康）/（不健康）/（健康检测中）"等全部常见格式；同时容器详情里的 `healthy/unhealthy/starting` 也改为"健康/不健康/健康检测中"。无法识别的写法会原样保留，不会半翻译。

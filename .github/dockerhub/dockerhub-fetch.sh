@@ -2,13 +2,13 @@
 # dockerhub-fetch.sh — 从 Docker Hub 以纯 curl 拉取 Docker Folders 插件包 (.txz)
 # 不依赖 Docker / oras: Docker Hub 公开仓库可匿名拿 token -> manifest -> blob
 # 用法: ./dockerhub-fetch.sh [版本] [期望MD5]
-#   例: ./dockerhub-fetch.sh 2026.10.30.4 b36bbc91b817979008e3da1538c7cfe2
+#   例: ./dockerhub-fetch.sh 2026.10.30.5 84b4cbf936ff44493788869977369995
 # 成功后 .txz 落在 /boot/config/plugins/unraid-docker-folders-modern/ (U盘, 重启不丢)
 set -euo pipefail
 
 REPO="bcfx/unraid-docker-folders-modern"
 REGISTRY="registry-1.docker.io"
-TAG="${1:-2026.10.30.4}"
+TAG="${1:-2026.10.30.5}"
 EXPECT_MD5="${2:-}"
 DEST="/boot/config/plugins/unraid-docker-folders-modern"
 mkdir -p "$DEST"
