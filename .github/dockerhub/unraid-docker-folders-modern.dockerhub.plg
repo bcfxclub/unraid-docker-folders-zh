@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name "unraid-docker-folders-modern">
 <!ENTITY author "rizowski">
-<!ENTITY version "2026.10.30.5">
-<!ENTITY md5 "84b4cbf936ff44493788869977369995">
+<!ENTITY version "2026.12.14">
+<!ENTITY md5 "91b4607beb749c472326dd502905c826">
 <!ENTITY launch "Docker">
 <!ENTITY plugdir "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github "bcfxclub/unraid-docker-folders-zh">

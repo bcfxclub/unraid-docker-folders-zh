@@ -35,7 +35,7 @@ jobs:
 
       - name: Push txz as OCI artifact
         run: |
-          FILE=$(ls unraid-docker-folders-modern-*.txz | head -1)
+          FILE=$(ls unraid-docker-folders-modern-*.txz | sort -V | tail -1)
           VERSION=$(echo "$FILE" | sed -e 's/^unraid-docker-folders-modern-//' -e 's/\.txz$//')
           echo "Pushing $FILE as version $VERSION"
           oras push \
