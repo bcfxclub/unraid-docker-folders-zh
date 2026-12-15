@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.15
+### Internal
+- Internal fixes and performance improvements.
+
 ## 2026.12.14
 ### Internal
 - Internal fixes and performance improvements.

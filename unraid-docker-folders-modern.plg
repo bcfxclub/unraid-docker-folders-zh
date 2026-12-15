@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name "unraid-docker-folders-modern">
 <!ENTITY author "rizowski">
-<!ENTITY version "2026.12.14">
-<!ENTITY md5 "91b4607beb749c472326dd502905c826">
+<!ENTITY version "2026.12.15">
+<!ENTITY md5 "8da7a45ffe67149190370a5d53785245">
 <!ENTITY launch "Docker">
 <!ENTITY plugdir "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github "bcfxclub/unraid-docker-folders-zh">
@@ -21,6 +21,9 @@
 **Docker 文件夹（简体中文版）** — 使用现代化的 Vue 3 界面、实时资源统计与实时更新，通过拖拽将 Docker 容器整理到文件夹中进行管理。本版本已对插件界面（前端与设置页）进行简体中文汉化。
 
 
+
+###2026.12.15
+- Internal fixes and performance improvements.
 ###2026.12.14
 - Internal fixes and performance improvements.
 ###2026.10.30.5
