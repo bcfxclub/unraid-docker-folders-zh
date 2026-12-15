@@ -69,8 +69,8 @@
 
   <!-- What the install did about reinstalling after a reboot. Shown only once the backend has said. -->
   <div v-if="composeStore.installAutoInstall !== null" data-testid="compose-install-note" class="px-4 py-2 mb-4 rounded bg-info/10 border border-info/30 text-xs text-text-secondary">
-    <template v-if="composeStore.installAutoInstall">Compose is reinstalled after a reboot, and a copy (about 65 MB) is kept on the flash drive. You can turn this off in Settings.</template>
-    <template v-else>Compose is not reinstalled after a reboot, as you set in Settings. After a reboot, install it again from here.</template>
+    <template v-if="composeStore.installAutoInstall">重启后会重新安装 Compose，闪存盘上保存了一份副本（约 65 MB）。可在设置中关闭此功能。</template>
+    <template v-else>不会在重启后重新安装 Compose，这是你在设置中的选择。重启后请在此处重新安装。</template>
   </div>
 
   <!-- Installed, but the flash copy failed -->

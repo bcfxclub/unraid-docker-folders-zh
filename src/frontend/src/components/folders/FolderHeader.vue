@@ -29,7 +29,7 @@
         type="button"
         class="icon-btn -m-1.5! shrink-0"
         :aria-expanded="!collapsed"
-        :aria-label="`${collapsed ? 'Expand' : 'Collapse'} folder ${folder.name}`"
+        :aria-label="`${collapsed ? '展开' : '折叠'}文件夹 ${folder.name}`"
         @keydown.enter="(e: KeyboardEvent) => e.repeat && e.preventDefault()"
         @click.stop="emit('toggle-collapse')"
       >
@@ -478,8 +478,8 @@ const folderStats = computed(() => {
       cpuPercent: total.cpuSum,
       memPercent: total.memPercent,
       memTitle: hostKnown
-        ? `Running containers here use ${formatBytes(total.memoryUsage)} of ${formatBytes(total.hostMemory)} host memory.`
-        : `Running containers here use ${formatBytes(total.memoryUsage)} of ${formatBytes(total.hostMemory)}.`,
+        ? `此处运行中的容器已用 ${formatBytes(total.memoryUsage)}，宿主机内存共 ${formatBytes(total.hostMemory)}。`
+        : `此处运行中的容器已用 ${formatBytes(total.memoryUsage)}，共 ${formatBytes(total.hostMemory)}。`,
     }
   );
 });

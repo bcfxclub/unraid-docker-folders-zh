@@ -316,7 +316,7 @@ describe('BatchPullProgressModal', () => {
 
     // The container was recreated outside the dialog between the two passes.
     listed = [{ id: 'new-web', name: 'web' }];
-    await wrapper.findAll('button').find((b) => b.text() === 'Recreate')!.trigger('click');
+    await wrapper.findAll('button').find((b) => b.text() === '重建')!.trigger('click');
     await settle();
 
     const body = new URLSearchParams(pending[1].body);
