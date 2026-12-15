@@ -56,7 +56,7 @@ describe('compose store – runStackAction', () => {
     store.statusChecked = true;
     const run = store.runStackAction('arr', 'down');
     expect(store.stackActionsDisabled('arr')).toBe(true);
-    expect(store.stackDisabledReason('arr')).toBe('正在删除…');
+    expect(store.stackDisabledReason('arr')).toBe('正在移除…');
     expect(store.stackActionsDisabled('media')).toBe(false);
     await run;
     expect(store.stackActionsDisabled('arr')).toBe(false);

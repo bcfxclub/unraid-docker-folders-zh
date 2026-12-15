@@ -127,22 +127,46 @@ function recreateTargets($dockerClient, $image, $onlyContainerIds)
       ]);
     }
 
+    // Parents first, so each dependent is recreated once, on the new parent.
+    $matchingContainers = orderParentsFirst($dockerClient, $matchingContainers);
+    $alreadyDone = [];
+
+    $anyRecreated = false;
+    $dependentResults = [];
     foreach ($matchingContainers as $container) {
       $cName = $container['name'];
       $cId = $container['id'];
+      if (isset($alreadyDone[$cId])) {
+        continue; // recreated, and reported, as a dependent of its parent
+      }
 
       sendSSE('recreating', ['container' => $cName, 'message' => "Recreating {$cName}..."]);
 
-      $recreateResult = recreateOneContainer($dockerClient, $cName, $cId);
+      // Another update may be recreating. Say so now and every 15s, so the
+      // stream is not silent.
+      $recreateResult = recreateOneContainer($dockerClient, $cName, $cId, function ($secs) use ($cName) {
+        logUpdate("RECREATE Waiting for another update before {$cName} ({$secs}s)");
+        sendSSE('recreating', ['container' => $cName, 'message' => "Waiting for another update to finish before recreating {$cName}..."]);
+      });
 
       if ($recreateResult['success']) {
+        $anyRecreated = true;
         sendSSE('recreated', ['container' => $cName, 'message' => "{$cName} updated successfully"]);
+        array_push($dependentResults, ...$recreateResult['dependents']);
+        markDependentsDone($alreadyDone, $recreateResult['dependents']);
+        foreach (dependentEvents($recreateResult['dependents']) as [$event, $payload]) {
+          sendSSE($event, $payload);
+        }
       } else {
         sendSSE('recreate_error', [
           'container' => $cName,
           'message' => "Failed to recreate {$cName}: {$recreateResult['error']}",
         ]);
       }
+    }
+
+    if ($anyRecreated) {
+      syncUnraidStatusAfterRecreateWithDependents($dockerClient, Database::getInstance(), $image, $dependentResults);
     }
   } catch (\Throwable $e) {
     logUpdate("RECREATE ERROR {$image}: " . $e->getMessage());
@@ -169,7 +193,21 @@ try {
 
   sendSSE('status', ['message' => "Pulling {$image}..."]);
 
-  $success = $dockerClient->pullImage($image, function ($chunk) {
+  $noticeShown = false;
+  $success = $dockerClient->pullImage($image, function ($chunk) use ($image, &$noticeShown) {
+    // The rate limit wait notice. The modals show a status event; they drop a
+    // progress event that has no layer id.
+    if (!empty($chunk['notice'])) {
+      $noticeShown = true;
+      sendSSE('status', ['message' => $chunk['status'] ?? '']);
+      return;
+    }
+    // The retry is under way: replace the wait notice with the usual line.
+    if ($noticeShown && !empty($chunk['id'])) {
+      $noticeShown = false;
+      sendSSE('status', ['message' => "Pulling {$image}..."]);
+    }
+
     $event = 'progress';
     $data = [
       'id' => $chunk['id'] ?? '',
@@ -194,7 +232,7 @@ try {
 
     // Post-pull operations are non-critical — never let them prevent complete/done
     try {
-      recordImagePulled($dockerClient, Database::getInstance(), $image);
+      recordImagePulled($dockerClient, Database::getInstance(), $image, $dockerClient->getLastPullDigest());
     } catch (\Throwable $e) {
       logUpdate("PULL WARN {$image}: DB update failed: " . $e->getMessage());
     }

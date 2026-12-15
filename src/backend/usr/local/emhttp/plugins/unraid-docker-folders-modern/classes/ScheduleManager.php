@@ -817,7 +817,7 @@ class ScheduleManager
       }
       logUpdate("PULL OK {$image}");
       try {
-        recordImagePulled($docker, $this->db, $image);
+        recordImagePulled($docker, $this->db, $image, $docker->getLastPullDigest());
       } catch (\Throwable $e) {
         logUpdate("PULL WARN {$image}: DB update failed: " . $e->getMessage());
       }
@@ -835,7 +835,14 @@ class ScheduleManager
     if (!$recreated['success']) {
       return ['success' => false, 'message' => "Update failed for {$containerName}: {$recreated['error']}"];
     }
-    return ['success' => true, 'message' => "Updated {$containerName} to the latest {$image}"];
+    syncUnraidStatusAfterRecreateWithDependents($docker, $this->db, $image, $recreated['dependents']);
+    $message = "Updated {$containerName} to the latest {$image}";
+    foreach ($recreated['dependents'] as $dep) {
+      $message .= $dep['success']
+        ? ". Recreated {$dep['name']}, which joins it" . dependentImageNote($dep)
+        : ($dep['id'] === '' ? '. ' . dependentFailureMessage($dep) : ". {$dep['name']}, which joins it, was not recreated: {$dep['error']}");
+    }
+    return ['success' => true, 'message' => $message];
   }
 
   private function executeStackAction($projectName, $action)

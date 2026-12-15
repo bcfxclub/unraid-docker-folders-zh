@@ -5,7 +5,15 @@
       <p class="text-text-secondary text-xs">资源使用情况</p>
       <template v-if="isRunning && containerStats">
         <StatsBar label="CPU" :percent="containerStats.cpuPercent" size="wide" />
-        <StatsBar label="内存" :percent="containerStats.memoryPercent" size="wide" :formatted-value="`${formatBytes(containerStats.memoryUsage)} / ${formatBytes(containerStats.memoryLimit)} (${formatPercent(containerStats.memoryPercent)})`" />
+        <StatsBar
+          v-if="memoryView"
+          label="内存"
+          size="wide"
+          :percent="memoryView.percent"
+          :level-percent="memoryView.level"
+          :title="memoryView.title"
+          :formatted-value="memoryDetailText(containerStats, memoryView)"
+        />
       </template>
       <template v-else-if="isRunning && showStats">
         <StatsBar label="CPU" :percent="null" size="wide" />
@@ -46,8 +54,9 @@
         <template v-if="displayMounts.length">
           <span class="text-text-secondary shrink-0">挂载卷</span>
           <div class="text-text font-mono space-y-0.5 min-w-0 overflow-x-auto">
-            <p v-for="mount in displayMounts" :key="mount.destination" class="sm:whitespace-nowrap" :title="`${mount.source} -> ${mount.destination}`">
-              <a :href="`/Shares/Browse?dir=${encodeURIComponent(mount.source)}`" class="inline-flex items-center gap-1 hover:underline" @click.stop><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 inline"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>{{ mount.sourceShort }}</a> -&gt; {{ mount.destination }}
+            <p v-for="mount in displayMounts" :key="mount.destination" class="sm:whitespace-nowrap" :title="`${mount.source || mount.sourceShort} -> ${mount.destination}`">
+              <a v-if="mount.browsable" :href="`/Shares/Browse?dir=${encodeURIComponent(mount.source)}`" class="inline-flex items-center gap-1 hover:underline" @click.stop><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 inline"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>{{ mount.sourceShort }}</a>
+              <span v-else>{{ mount.sourceShort }}</span> -&gt; {{ mount.destination }}
             </p>
           </div>
         </template>
@@ -256,7 +265,9 @@ import { useDockerStore, type Container, type HostPortBinding } from '@/stores/d
 import type { ContainerStats } from '@/stores/stats';
 import { useScheduleStore } from '@/stores/schedules';
 import type { Schedule } from '@/types/schedule';
-import { formatBytes, formatPercent, formatUptime, formatTimeUntil, scheduleStatusClass } from '@/utils/format';
+import { formatBytes, formatUptime, formatTimeUntil, scheduleStatusClass } from '@/utils/format';
+import { memoryDetailText, memoryPercentView } from '@/utils/memoryPercent';
+import { useSettingsStore } from '@/stores/settings';
 import StatsBar from '@/components/common/StatsBar.vue';
 import ImageLink from '@/components/common/ImageLink.vue';
 import IconRestart from '@/components/icons/IconRestart.vue';
@@ -289,6 +300,10 @@ const emit = defineEmits<{ (e: 'refresh-logs'): void }>();
 const dockerStore = useDockerStore();
 const scheduleStore = useScheduleStore();
 
+const settingsStore = useSettingsStore();
+const memoryView = computed(() =>
+  props.containerStats ? memoryPercentView(props.containerStats, settingsStore.memoryPercentBasis) : null,
+);
 // The right stats cell renders whenever stats exist, which includes a stopped
 // container's last reading. A running container with stats on keeps the track
 // open before the first poll too, so nothing shifts when it lands.
@@ -490,13 +505,17 @@ const displayPorts = computed<PortRow[]>(() => {
 const displayMounts = computed(() => {
   const mounts = props.container.mounts;
   if (!mounts?.length) return [];
-  return mounts.slice(0, 2).map((m) => {
+  return mounts.map((m) => {
     // Show full path — strip /mnt/user/ prefix for brevity on Unraid shares
     let srcShort = m.Source;
     if (srcShort.startsWith('/mnt/user/')) {
       srcShort = srcShort.slice('/mnt/user/'.length);
     }
-    return { destination: m.Destination, source: m.Source, sourceShort: srcShort };
+    // Shares/Browse only resolves array and flash paths. Other sources
+    // (docker.sock, /etc/localtime, named volumes) stay plain text, and a
+    // tmpfs mount has no source, so show its type instead.
+    const browsable = /^\/(mnt|boot)(\/|$)/.test(m.Source);
+    return { destination: m.Destination, source: m.Source, sourceShort: srcShort || m.Type, browsable };
   });
 });
 

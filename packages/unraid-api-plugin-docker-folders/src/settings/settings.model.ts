@@ -24,7 +24,7 @@ export class DockerFoldersSetting {
  * Every field needs a class-validator decorator as well as `@Field`, or the
  * API's global `ValidationPipe` (`whitelist: true`, `forbidNonWhitelisted:
  * true`) rejects the property outright. See `folder.model.ts` for the full
- * story — this bit tower once already.
+ * story — this bit a test Unraid server once already.
  *
  * Both fields are required, matching `settings.php`'s
  * `!isset($data['key']) || !isset($data['value'])` guard: a settings write
@@ -76,6 +76,7 @@ export const ALLOWED_SETTING_KEYS = [
     'sort_mode',
     'sort_folders',
     'memory_calculation',
+    'memory_percent_basis',
 ] as const;
 
 export type AllowedSettingKey = (typeof ALLOWED_SETTING_KEYS)[number];

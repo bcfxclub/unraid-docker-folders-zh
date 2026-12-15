@@ -6,7 +6,10 @@
       <line x1="12" y1="9" x2="12" y2="13" />
       <line x1="12" y1="17" x2="12.01" y2="17" />
     </svg>
-    <span class="text-text flex-1">Docker Compose 未安装。请安装以管理 Compose 堆栈。</span>
+    <div class="text-text flex-1">
+      <p>Docker Compose 未安装。请安装以管理 Compose 堆栈。</p>
+      <p data-testid="compose-reboot-note" class="text-xs text-text-secondary">安装时还会在闪存盘上保存一份副本（约 65 MB），重启后自动重新安装 Compose，除非你已在设置中关闭该功能。</p>
+    </div>
     <button
       @click="install"
       :disabled="composeStore.installingBinary"
@@ -30,7 +33,7 @@
       <line x1="12" y1="8" x2="12" y2="12" />
       <line x1="12" y1="16" x2="12.01" y2="16" />
     </svg>
-    <span class="text-text flex-1">已安装 Compose Manager 插件。堆栈管理为只读模式——卸载它才能在此处管理堆栈。</span>
+    <span data-testid="compose-plugin-note" class="text-text flex-1">已安装 Compose Manager 插件，堆栈在此为只读模式。如需在 Docker Folders 中管理堆栈，请移除 Compose Manager 插件，堆栈文件会保留在闪存盘上。然后选择导入堆栈。</span>
   </div>
 
   <!-- Compose plugin data migration banner -->
@@ -40,7 +43,7 @@
       <polyline points="17 8 12 3 7 8" />
       <line x1="12" y1="3" x2="12" y2="15" />
     </svg>
-    <span class="text-text flex-1">检测到 Compose Manager 插件数据。是否导入现有堆栈？</span>
+    <span data-testid="compose-import-note" class="text-text flex-1">检测到 Compose Manager 插件数据。是否导入现有堆栈？堆栈将原地纳入管理，不会复制任何文件。</span>
     <button
       @click="handleImport"
       :disabled="importing"
@@ -62,6 +65,17 @@
     <template v-else>
       导入失败：{{ importResult.errors?.join(', ') || '未知错误' }}
     </template>
+  </div>
+
+  <!-- What the install did about reinstalling after a reboot. Shown only once the backend has said. -->
+  <div v-if="composeStore.installAutoInstall !== null" data-testid="compose-install-note" class="px-4 py-2 mb-4 rounded bg-info/10 border border-info/30 text-xs text-text-secondary">
+    <template v-if="composeStore.installAutoInstall">Compose is reinstalled after a reboot, and a copy (about 65 MB) is kept on the flash drive. You can turn this off in Settings.</template>
+    <template v-else>Compose is not reinstalled after a reboot, as you set in Settings. After a reboot, install it again from here.</template>
+  </div>
+
+  <!-- Installed, but the flash copy failed -->
+  <div v-if="composeStore.installWarning" data-testid="compose-install-warning" class="flex items-center gap-2 px-4 py-2 mb-4 rounded bg-warning/10 border border-warning/30 text-sm text-text">
+    {{ composeStore.installWarning }}
   </div>
 
   <!-- Install error -->

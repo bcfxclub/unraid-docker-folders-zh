@@ -18,6 +18,8 @@ $distinguishHealthy = ($settings['distinguish_healthy'] ?? '1') === '1';
 $showStats = ($settings['show_stats'] ?? '1') === '1';
 $memoryCalculation = ($settings['memory_calculation'] ?? '') === 'raw' ? 'raw' : 'docker';
 $memoryCalculationOptions = ['docker' => 'Docker CLI（不含页面缓存）', 'raw' => '原始 cgroup（含页面缓存）'];
+$memoryPercentBasis = ($settings['memory_percent_basis'] ?? '') === 'host' ? 'host' : 'limit';
+$memoryPercentBasisOptions = ['limit' => '容器限额', 'host' => '主机总内存'];
 $replaceDockerSection = ($settings['replace_docker_section'] ?? '1') === '1';
 $showLegacyContainers = ($settings['show_legacy_containers'] ?? '0') === '1';
 $showLegacyButtons = ($settings['show_legacy_buttons'] ?? '0') === '1';
@@ -718,6 +720,21 @@ if (file_exists($changelogPath)) {
 
     <div class="setting-row">
       <div class="setting-info">
+        <label for="memory-percent-basis">内存百分比的基准</label>
+        <div class="description">容器内存百分比以什么为基准计算。容器限额指容器自身的内存限额（<code>--memory</code>），与 <code>docker stats</code> 一致；未设限额时用主机内存。主机总内存则始终以主机内存为基准。容器接近自身限额时，进度条仍会变红。文件夹合计始终按主机内存占比计算。两个后端均适用。<strong>默认：容器限额</strong></div>
+      </div>
+      <div class="setting-control">
+        <select id="memory-percent-basis" onchange="saveSetting('memory_percent_basis', this.value)">
+          <?php foreach ($memoryPercentBasisOptions as $basisValue => $basisLabel): ?>
+          <option value="<?= $basisValue ?>" <?= $memoryPercentBasis === $basisValue ? 'selected' : '' ?>><?= $basisLabel ?></option>
+          <?php endforeach; ?>
+        </select>
+        <span id="save-status-memory-percent-basis" class="save-status">已保存</span>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
         <label for="show-inline-logs">显示内联日志</label>
         <div class="description">启用后，展开运行中容器会在资源统计旁显示实时日志面板。已停止的容器始终显示其最近 200 行日志，便于查看停止原因。<strong>默认：关</strong></div>
       </div>
@@ -893,7 +910,7 @@ if (file_exists($changelogPath)) {
     <div class="setting-row">
       <div class="setting-info">
         <label for="compose-auto-install">重启后重新安装 Docker Compose</label>
-        <div class="description">Unraid 将 Docker CLI 插件保存在内存中，因此 <code>docker compose</code> 每次重启都会消失，导致 Compose 堆栈无法自动启动。启用后，会将经过校验的 Compose 二进制文件保存在闪存盘上（约 65 MB），并在每次 Docker 启动时、堆栈自动启动前重新放回。若尚未存在副本，则会下载一次。<strong>默认：关</strong></div>
+        <div class="description">Unraid 将 Docker CLI 插件保存在内存中，因此 <code>docker compose</code> 每次重启都会消失，导致 Compose 堆栈无法自动启动。启用后，会将经过校验的 Compose 二进制文件保存在闪存盘上（约 65 MB），并在每次 Docker 启动时、堆栈自动启动前重新放回。若尚未存在副本，则会下载一次。在文件夹页的安装横幅中安装 Compose 会自动开启此项；在此关闭可让 Compose 仅保存在内存中。<strong>默认：关</strong></div>
       </div>
       <div class="setting-control">
         <input type="checkbox" id="compose-auto-install" <?= $composeAutoInstall ? 'checked' : '' ?> onchange="saveSetting('compose_auto_install', this.checked ? '1' : '0')" />

@@ -56,13 +56,13 @@
       class="text-[11px] text-error truncate max-w-[240px] cursor-pointer"
       :title="`${stackActionText(failure)} (点击关闭)`"
       @click="composeStore.clearStackStatus(projectName)"
-    >{{ failure.kind === 'down' ? '停止堆栈' : '停止全部' }} 失败：{{ stackActionText(failure) }}</span>
+    >{{ stackActionLabel(failure.kind) }}失败：{{ stackActionText(failure) }}</span>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useComposeStore, stackActionText } from '@/stores/compose';
+import { useComposeStore, stackActionText, stackActionLabel } from '@/stores/compose';
 import { useFolderRunningState } from '@/composables/useFolderRunningState';
 import type { Folder } from '@/types/folder';
 
