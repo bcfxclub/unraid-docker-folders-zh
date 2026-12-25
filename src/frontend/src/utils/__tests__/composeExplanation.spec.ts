@@ -14,7 +14,7 @@ describe('explanationLines', () => {
 
     expect(lines).toEqual([
       '',
-      '说明： A port in the compose file is not valid.',
+      '说明：A port in the compose file is not valid.',
       '服务：api',
       '值：192.0.2.1:/x.sock',
       'Write the port out.',
@@ -25,6 +25,6 @@ describe('explanationLines', () => {
   it('leaves out the parts that are not known', () => {
     const lines = explanationLines({ code: 'x', summary: 's', hint: 'h', subject: null, service: null, env_vars: [] });
 
-    expect(lines).toEqual(['', '说明： s', 'h']);
+    expect(lines).toEqual(['', '说明：s', 'h']);
   });
 });

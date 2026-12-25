@@ -80,7 +80,7 @@ describe('OrphanedSchedulesNotice', () => {
     expect(groups[0].querySelectorAll('[data-testid="orphaned-row"]')).toHaveLength(2);
     const states = Array.from(root().querySelectorAll('[data-testid="orphaned-row-state"]')).map((e) => e.textContent);
     expect(states).toEqual(['开启', '关闭：容器已不存在', '关闭：连续失败 3 次', '关闭']);
-    expect(root().textContent).toContain('stays off, even if its container comes back');
+    expect(root().textContent).toContain('保持关闭，即使容器回来也不会自动开启');
   });
 
   it('shows row Disable only for a schedule that is on or off until its container returns', async () => {

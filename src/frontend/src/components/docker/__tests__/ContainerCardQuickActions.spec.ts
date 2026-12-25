@@ -41,7 +41,7 @@ describe('ContainerCard quick actions', () => {
       expect(quickLabels(w)).toEqual(['重启 web（不可用）', '控制台 web（不可用）', '计划任务 web']);
       const restart = w.get('[data-unavailable]');
       expect(restart.element.tagName).toBe('SPAN');
-      expect(restart.attributes('title')).toBe('重启：仅在容器运行时可用。');
+      expect(restart.attributes('title')).toBe('重启: 仅在容器运行时可用。');
       expect(restart.classes()).toEqual(expect.arrayContaining(['opacity-30', 'w-8', 'h-8']));
       await restart.trigger('click');
       expect(w.text()).not.toContain('重启容器');
@@ -64,7 +64,7 @@ describe('ContainerCard quick actions', () => {
     const w = mountCard({ name: 'web', managed: null, labels: {} });
     const edit = w.get('[data-unavailable]');
     expect(edit.attributes('aria-label')).toBe('编辑 web（不可用）');
-    expect(edit.attributes('title')).toMatch(/^Edit: Only available for containers that Unraid manages/);
+    expect(edit.attributes('title')).toMatch(/^编辑: 仅适用于 Unraid 管理的容器/);
   });
 
   it('clicking a quick button does not reorder the buttons', async () => {
@@ -86,7 +86,7 @@ describe('ContainerCard quick actions', () => {
       // Stopped and unmanaged: Remove and Adopt show.
       const w = mountCard({ name: 'web', state: 'exited', managed: null }, view);
       const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-      const remove = w.get('[title="Remove"]').element;
+      const remove = w.get('[title="删除"]').element;
       const adopt = w.get('[title^="纳入 Unraid 管理"]').element;
       const fixed = [
         w.findComponent(IconGlobe).element.parentElement!,

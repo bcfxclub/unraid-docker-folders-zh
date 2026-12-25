@@ -264,10 +264,10 @@ describe('WidgetApp', () => {
     settingsStore.tailscaleHostFqdn = 'tower.tailnet.ts.net';
     await flushPromises();
 
-    const grafanaLink = wrapper.find('a[title="打开 Tailscale WebUI for grafana"]');
+    const grafanaLink = wrapper.find('a[title="打开 grafana 的 Tailscale WebUI"]');
     expect(grafanaLink.attributes('href')).toBe('https://grafana.tailnet.ts.net/');
     expect(grafanaLink.attributes('rel')).toBe('noopener noreferrer');
-    expect(wrapper.find('a[title="打开 WebUI for plex"]').attributes('href')).toBe(
+    expect(wrapper.find('a[title="打开 plex 的 WebUI"]').attributes('href')).toBe(
       'http://tower.tailnet.ts.net:32400/web',
     );
     expect(wrapper.find('span[title="stopped-ts is not running, so its WebUI is unavailable."]').exists()).toBe(true);

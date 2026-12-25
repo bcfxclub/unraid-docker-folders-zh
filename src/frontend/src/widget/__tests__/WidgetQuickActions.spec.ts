@@ -93,9 +93,9 @@ describe('widget row quick actions', () => {
     choose(['restart', 'logs', 'console']);
     const { wrapper, docker } = mountRow({ state: 'exited' });
     const slots = wrapper.findAll('[data-quick-action]');
-    expect(slots.map((b) => b.attributes('aria-label'))).toEqual(['Restart app (unavailable)', 'Logs app', 'Console app (unavailable)']);
+    expect(slots.map((b) => b.attributes('aria-label'))).toEqual(['重启 app（不可用）', '日志 app', '控制台 app（不可用）']);
     expect(slots[0].element.tagName).toBe('SPAN');
-    expect(slots[0].attributes('title')).toBe('重启：仅在容器运行时可用。');
+    expect(slots[0].attributes('title')).toBe('重启: 仅在容器运行时可用。');
     expect(slots[0].classes()).toContain('opacity-30');
     await slots[0].trigger('click');
     await flushPromises();
@@ -106,7 +106,7 @@ describe('widget row quick actions', () => {
 
   it('greys out Logs on a Compose container and Edit on an unmanaged one', () => {
     const { wrapper } = mountRow({ managed: null, labels: { 'com.docker.compose.project': 'stack' } });
-    expect(wrapper.findAll('[data-unavailable]').map((b) => b.attributes('aria-label'))).toEqual(['Edit app (unavailable)', 'Logs app (unavailable)']);
+    expect(wrapper.findAll('[data-unavailable]').map((b) => b.attributes('aria-label'))).toEqual(['编辑 app（不可用）', '日志 app（不可用）']);
     expect(wrapper.findAll('[data-quick-action]')).toHaveLength(3);
   });
 
@@ -117,7 +117,7 @@ describe('widget row quick actions', () => {
 
   it('keeps the WebUI link beside the four buttons, not among them', () => {
     const { wrapper } = mountRow({ webui: 'http://[IP]:[PORT:80]/' }, false, { showWebui: true });
-    expect(wrapper.find('a[title="打开 WebUI for app"]').attributes('data-quick-action')).toBeUndefined();
+    expect(wrapper.find('a[title="打开 app 的 WebUI"]').attributes('data-quick-action')).toBeUndefined();
     expect(labels(wrapper)).toHaveLength(3);
   });
 
@@ -148,14 +148,14 @@ describe('widget row quick actions', () => {
 
   it('the Start/Stop icon is solid, like the old Play and Stop icons', () => {
     const { wrapper } = mountRow();
-    const svg = wrapper.get('[data-quick-action][title="Stop"] svg');
+    const svg = wrapper.get('[data-quick-action][title="停止"] svg');
     expect(svg.attributes('fill')).toBe('currentColor');
     expect(svg.attributes('stroke')).toBe('currentColor');
   });
 
   it('the Start/Stop button acts and counts as one action', async () => {
     const { wrapper, docker } = mountRow();
-    await wrapper.get('[data-quick-action][title="Stop"]').trigger('click');
+    await wrapper.get('[data-quick-action][title="停止"]').trigger('click');
     await confirm(wrapper, '停止');
     expect(docker.stopContainer).toHaveBeenCalledWith('c1');
     expect(usage()).toEqual({ 'start-stop': 1 });
@@ -163,9 +163,9 @@ describe('widget row quick actions', () => {
 
   it('Stop does nothing until confirmed, and Cancel drops it uncounted', async () => {
     const { wrapper, docker } = mountRow();
-    await wrapper.get('[data-quick-action][title="Stop"]').trigger('click');
+    await wrapper.get('[data-quick-action][title="停止"]').trigger('click');
     await flushPromises();
-    expect(wrapper.get('[role="alertdialog"]').text()).toContain('Stop "app"?');
+    expect(wrapper.get('[role="alertdialog"]').text()).toContain('停止「app」？');
     expect(docker.stopContainer).not.toHaveBeenCalled();
     expect(usage()).toEqual({});
     await confirm(wrapper, '取消');
@@ -179,7 +179,7 @@ describe('widget row quick actions', () => {
     const { wrapper, docker } = mountRow();
     await wrapper.get('[data-quick-action][title="重启"]').trigger('click');
     await flushPromises();
-    expect(wrapper.get('[role="alertdialog"]').text()).toContain('Restart "app"?');
+    expect(wrapper.get('[role="alertdialog"]').text()).toContain('重启「app」？');
     expect(docker.restartContainer).not.toHaveBeenCalled();
     await confirm(wrapper, '重启');
     expect(docker.restartContainer).toHaveBeenCalledWith('c1');
@@ -187,7 +187,7 @@ describe('widget row quick actions', () => {
 
   it('Start does not ask for confirmation', async () => {
     const { wrapper, docker } = mountRow({ state: 'exited' });
-    await wrapper.get('[data-quick-action][title="Start"]').trigger('click');
+    await wrapper.get('[data-quick-action][title="启动"]').trigger('click');
     await flushPromises();
     expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false);
     expect(docker.startContainer).toHaveBeenCalledWith('c1');
@@ -195,7 +195,7 @@ describe('widget row quick actions', () => {
 
   it('the Start button starts a stopped container', async () => {
     const { wrapper, docker } = mountRow({ state: 'exited' });
-    await wrapper.get('[data-quick-action][title="Start"]').trigger('click');
+    await wrapper.get('[data-quick-action][title="启动"]').trigger('click');
     await flushPromises();
     expect(docker.startContainer).toHaveBeenCalledWith('c1');
   });
@@ -211,7 +211,7 @@ describe('widget row quick actions', () => {
 
   it('the kebab lists the three slots, then the rest, with no repeats', async () => {
     const { wrapper } = mountRow();
-    await wrapper.get('button[title="Actions for app"]').trigger('click');
+    await wrapper.get('button[title="app 的操作"]').trigger('click');
     await flushPromises();
     const items = wrapper.findAll('.kebab-menu-item').map((i) => i.text());
     expect(items).toEqual(['编辑', '停止', '日志', '重启', '控制台']);
@@ -221,7 +221,7 @@ describe('widget row quick actions', () => {
 
   it('counts a kebab pick of Restart too', async () => {
     const { wrapper, docker } = mountRow();
-    await wrapper.get('button[title="Actions for app"]').trigger('click');
+    await wrapper.get('button[title="app 的操作"]').trigger('click');
     await flushPromises();
     await wrapper.findAll('.kebab-menu-item').find((i) => i.text() === '重启')!.trigger('click');
     await flushPromises();
@@ -243,7 +243,7 @@ describe('widget row quick actions', () => {
   it('counts a kebab pick of Logs too', async () => {
     vi.spyOn(display, 'openContainerTerminal').mockImplementation(() => {});
     const { wrapper } = mountRow();
-    await wrapper.get('button[title="Actions for app"]').trigger('click');
+    await wrapper.get('button[title="app 的操作"]').trigger('click');
     await flushPromises();
     const logs = wrapper.findAll('.kebab-menu-item').find((i) => i.text() === '日志')!;
     await logs.trigger('click');

@@ -232,7 +232,7 @@ describe('ContainerCard', () => {
       });
 
       expect(iconEl(wrapper).tagName).toBe('SPAN');
-      expect(wrapper.find('span[title="grafana is not running, so its WebUI is unavailable."]').exists()).toBe(true);
+      expect(wrapper.find('span[title="grafana 未运行，因此其 WebUI 不可用。"]').exists()).toBe(true);
       const labels = await allMenuLabels(wrapper);
       expect(labels).not.toContain('Tailscale WebUI');
       expect(labels).not.toContain('WebUI');
@@ -366,25 +366,25 @@ describe('ContainerCard', () => {
       const wrapper = mountWithFolders([folder(1, 'Media'), folder(2, 'Web')]);
       await openMenu(wrapper);
       const labels = menuLabels(wrapper);
-      expect(labels).toContain('添加 到文件夹…');
-      expect(labels).not.toContain('移动 到文件夹…');
+      expect(labels).toContain('添加到文件夹…');
+      expect(labels).not.toContain('移动到文件夹…');
     });
 
     it('hides the item when there is no folder to pick', async () => {
       const wrapper = mountWithFolders([]);
       await openMenu(wrapper);
       const labels = menuLabels(wrapper);
-      expect(labels).not.toContain('添加 到文件夹…');
-      expect(labels).not.toContain('移动 到文件夹…');
+      expect(labels).not.toContain('添加到文件夹…');
+      expect(labels).not.toContain('移动到文件夹…');
     });
 
     it('moves the container to the chosen folder through the same endpoint as drag and drop', async () => {
       const wrapper = mountWithFolders([folder(1, 'Media', ['web']), folder(2, 'Web')], { name: 'web' });
       await openMenu(wrapper);
       const labels = menuLabels(wrapper);
-      expect(labels).toContain('移动 到文件夹…');
+      expect(labels).toContain('移动到文件夹…');
 
-      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === '移动 到文件夹…')!;
+      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === '移动到文件夹…')!;
       await item.trigger('click');
       await flushPromises();
 
@@ -403,7 +403,7 @@ describe('ContainerCard', () => {
     it('removes the container from its folder when No folder is picked', async () => {
       const wrapper = mountWithFolders([folder(1, 'Media', ['web'])], { name: 'web' });
       await openMenu(wrapper);
-      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === '移动 到文件夹…')!;
+      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === '移动到文件夹…')!;
       await item.trigger('click');
       await flushPromises();
 
@@ -1537,7 +1537,7 @@ describe('ContainerCard remove dialog and schedules (#62)', () => {
     const schedules = useScheduleStore();
     schedules.schedules = Array.from({ length: count }, (_, i) => makeSchedule({ id: i + 1, target_id: 'test-app' }))
       .concat([makeSchedule({ id: 99, target_id: 'other' }), makeSchedule({ id: 98, target_type: 'stack', target_id: 'test-app' })]);
-    await wrapper.findAll('button[title="Remove"]')[0]!.trigger('click');
+    await wrapper.findAll('button[title="删除"]')[0]!.trigger('click');
     return wrapper;
   }
 

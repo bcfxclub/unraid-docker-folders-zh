@@ -434,9 +434,9 @@ describe('containerWebuiUrl', () => {
 
   it('computes disabled WebUI tooltip for stopped vs unconfigured containers', () => {
     expect(containerWebuiDisabledTitle({ name: 'radarr', webui: 'http://[IP]:7878', ports: [] })).toBe(
-      'radarr is not running, so its WebUI is unavailable.',
+      'radarr 未运行，因此其 WebUI 不可用。',
     );
-    expect(containerWebuiDisabledTitle({ name: 'postgres', webui: null, ports: [] })).toContain('No WebUI configured');
+    expect(containerWebuiDisabledTitle({ name: 'postgres', webui: null, ports: [] })).toContain('未配置 WebUI');
   });
 
   it('parses nonTailscaleWebuiHost values safely', () => {
