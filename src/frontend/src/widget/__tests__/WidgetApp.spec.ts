@@ -270,7 +270,7 @@ describe('WidgetApp', () => {
     expect(wrapper.find('a[title="打开 plex 的 WebUI"]').attributes('href')).toBe(
       'http://tower.tailnet.ts.net:32400/web',
     );
-    expect(wrapper.find('span[title="stopped-ts is not running, so its WebUI is unavailable."]').exists()).toBe(true);
+    expect(wrapper.find('span[title="stopped-ts 未运行，因此其 WebUI 不可用。"]').exists()).toBe(true);
 
     // Toggling useTailscaleWebui back off routes grafana through nonTailscaleWebuiHost
     settingsStore.useTailscaleWebui = false;

@@ -87,7 +87,7 @@ describe('ContainerCard quick actions', () => {
       const w = mountCard({ name: 'web', state: 'exited', managed: null }, view);
       const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
       const remove = w.get('[title="删除"]').element;
-      const adopt = w.get('[title^="纳入 Unraid 管理"]').element;
+      const adopt = w.get('[title^="接管到 Unraid"]').element;
       const fixed = [
         w.findComponent(IconGlobe).element.parentElement!,
         w.get('[data-quick-action]').element,
