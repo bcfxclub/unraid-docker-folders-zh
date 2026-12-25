@@ -472,7 +472,7 @@ final class ScheduleOrphansTest extends TestCase
         foreach (['a (x)', 'b (y)', 'c (z)'] as $part) {
             $this->assertStringContainsString($part, $notices[0]['description']);
         }
-        $this->assertStringContainsString('stay disabled until you turn them back on', $notices[0]['description']);
+        $this->assertStringContainsString('将保持停用，直到你手动重新开启', $notices[0]['description']);
 
         $back = ScheduleOrphans::sweepNotices([], $rows, true);
         $this->assertCount(1, $back);
