@@ -227,7 +227,7 @@ describe('ScheduleOrphanService.sweep', () => {
         expect(row(id)).toMatchObject({ enabled: 1, disabled_reason: null, missing_since: null, missing_sweeps: 0 });
         expect(Number(row(id).next_run_at)).toBeGreaterThan(now);
         expect(notify).toHaveBeenCalledTimes(1);
-        expect(notify.mock.calls[0]![0].description).toContain('turned back on');
+        expect(notify.mock.calls[0]![0].description).toContain('已重新开启');
         await sweep(svc, now + 300);
         expect(notify).toHaveBeenCalledTimes(1);
     });
