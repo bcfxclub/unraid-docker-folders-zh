@@ -91,7 +91,7 @@ describe('ContainerCard quick actions', () => {
       const fixed = [
         w.findComponent(IconGlobe).element.parentElement!,
         w.get('[data-quick-action]').element,
-        w.get('[title^="Autostart"]').element,
+        w.get('[title^="自动启动"]').element,
       ];
       for (const el of fixed) {
         expect(before(remove, el)).toBe(true);

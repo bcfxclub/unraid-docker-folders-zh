@@ -275,7 +275,7 @@ describe('WidgetApp', () => {
     // Toggling useTailscaleWebui back off routes grafana through nonTailscaleWebuiHost
     settingsStore.useTailscaleWebui = false;
     await flushPromises();
-    expect(wrapper.find('a[title="打开 WebUI for grafana"]').attributes('href')).toBe(
+    expect(wrapper.find('a[title="打开 grafana 的 WebUI"]').attributes('href')).toBe(
       'http://tower.tailnet.ts.net:3000/',
     );
     wrapper.unmount();
