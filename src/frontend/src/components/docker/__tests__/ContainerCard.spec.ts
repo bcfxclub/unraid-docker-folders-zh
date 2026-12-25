@@ -9,7 +9,9 @@ import { useUpdatesStore } from '@/stores/updates';
 import { useStatsStore } from '@/stores/stats';
 import { useFolderStore } from '@/stores/folders';
 import type { Folder } from '@/types/folder';
-import { makeContainer as baseContainer, makeFolder } from '@/test/fixtures';
+import { useScheduleStore } from '@/stores/schedules';
+import ConfirmModal from '@/components/ConfirmModal.vue';
+import { makeContainer as baseContainer, makeFolder, makeSchedule } from '@/test/fixtures';
 
 // This suite's default container publishes a port — several tests assert on the
 // rendered port summary — so it layers that onto the shared fixture.
@@ -55,10 +57,11 @@ async function openSubmenu(wrapper: CardWrapper, label: string) {
   if (parent.attributes('aria-expanded') !== 'true') await parent.trigger('click');
 }
 
-/** Labels in every submenu, gathered by opening each one in turn. */
+/** Labels at the top of the menu and in every submenu, gathered by opening each one in turn. */
 async function allMenuLabels(wrapper: CardWrapper): Promise<string[]> {
   await openKebab(wrapper);
-  const labels: string[] = [];
+  // The top quick actions sit above the submenu parents.
+  const labels: string[] = wrapper.findAll('.kebab-menu-item:not([aria-haspopup])').map((el) => el.text().trim());
   const parents = wrapper.findAll('button[aria-haspopup="menu"]').map((el) => el.text().trim());
   for (const parent of parents) {
     await openSubmenu(wrapper, parent);
@@ -160,6 +163,80 @@ describe('ContainerCard', () => {
       });
       expect(iconEl(wrapper).tagName).toBe('SPAN');
     });
+
+    for (const view of ['grid', 'list'] as const) {
+      it(`uses the Tailscale Serve URL when useTailscaleWebui is enabled and keeps both links in kebab (${view})`, async () => {
+        const pinia = createPinia();
+        setActivePinia(pinia);
+        const settingsStore = useSettingsStore(pinia);
+        settingsStore.useTailscaleWebui = true;
+        settingsStore.nonTailscaleWebuiHost = 'lan';
+        settingsStore.serverLanIp = '192.168.1.10';
+
+        const wrapper = mount(ContainerCard, {
+          props: {
+            container: makeContainer({
+              webui: 'http://[IP]:[PORT:80]/admin',
+              state: 'running',
+              labels: { 'net.unraid.docker.tailscale.webui': 'https://[hostname][magicdns]/admin' },
+              tailscale: { dnsName: 'app.tailnet.ts.net', magicDnsEnabled: true, online: true },
+            }),
+            view,
+          },
+          global: { plugins: [pinia], stubs: { Teleport: true } },
+        });
+
+        expect(iconEl(wrapper).getAttribute('href')).toBe('https://app.tailnet.ts.net/admin');
+        expect(iconEl(wrapper).getAttribute('title')).toContain('打开 Tailscale WebUI');
+        const globe = wrapper.find('a[title="打开 Tailscale WebUI"]');
+        expect(globe.exists()).toBe(true);
+        expect(globe.attributes('href')).toBe('https://app.tailnet.ts.net/admin');
+        expect(globe.attributes('rel')).toBe('noopener noreferrer');
+
+        await openSubmenu(wrapper, '链接');
+        const menuLinks = wrapper.find('[role="menu"]').findAll('a').map((a) => ({ text: a.text().trim(), href: a.attributes('href') }));
+        expect(menuLinks).toContainEqual({ text: 'Tailscale WebUI', href: 'https://app.tailnet.ts.net/admin' });
+        expect(menuLinks).toContainEqual({ text: 'WebUI', href: 'http://192.168.1.10:8080/admin' });
+
+        // With useTailscaleWebui off, primary icon + globe use local URL while kebab still exposes both
+        settingsStore.useTailscaleWebui = false;
+        await flushPromises();
+        expect(iconEl(wrapper).getAttribute('href')).toBe('http://192.168.1.10:8080/admin');
+        expect(iconEl(wrapper).getAttribute('title')).toContain('打开 WebUI');
+        expect(wrapper.find('a[title="打开 WebUI"]').attributes('href')).toBe('http://192.168.1.10:8080/admin');
+        const updatedLinks = wrapper.find('[role="menu"]').findAll('a').map((a) => ({ text: a.text().trim(), href: a.attributes('href') }));
+        expect(updatedLinks).toContainEqual({ text: 'Tailscale WebUI', href: 'https://app.tailnet.ts.net/admin' });
+        expect(updatedLinks).toContainEqual({ text: 'WebUI', href: 'http://192.168.1.10:8080/admin' });
+      });
+    }
+
+    it('shows stopped disabled tooltip and hides kebab WebUI links on a stopped Serve container', async () => {
+      const pinia = createPinia();
+      setActivePinia(pinia);
+      const settingsStore = useSettingsStore(pinia);
+      settingsStore.useTailscaleWebui = true;
+
+      const wrapper = mount(ContainerCard, {
+        props: {
+          container: makeContainer({
+            name: 'grafana',
+            webui: 'http://[IP]:[PORT:80]/admin',
+            state: 'exited',
+            status: 'Exited (0) 1 hour ago',
+            labels: { 'net.unraid.docker.tailscale.webui': 'https://[hostname][magicdns]/admin' },
+            tailscale: { dnsName: 'grafana.tailnet.ts.net', magicDnsEnabled: true, online: false },
+          }),
+          view: 'grid',
+        },
+        global: { plugins: [pinia], stubs: { Teleport: true } },
+      });
+
+      expect(iconEl(wrapper).tagName).toBe('SPAN');
+      expect(wrapper.find('span[title="grafana is not running, so its WebUI is unavailable."]').exists()).toBe(true);
+      const labels = await allMenuLabels(wrapper);
+      expect(labels).not.toContain('Tailscale WebUI');
+      expect(labels).not.toContain('WebUI');
+    });
   });
 
   describe('expand click target (grid view)', () => {
@@ -179,7 +256,7 @@ describe('ContainerCard', () => {
     it('does not expand when a footer action button is clicked', async () => {
       const wrapper = mountCard({ state: 'running' });
 
-      const restart = wrapper.findAll('button').find((b) => b.attributes('title') === '重启')!;
+      const restart = wrapper.findAll('button').find((b) => b.attributes('title') === '停止')!;
       expect(restart).toBeTruthy();
       await restart.trigger('click');
 
@@ -579,7 +656,7 @@ describe('ContainerCard', () => {
 
       expect(wrapper.text()).toContain('资源使用情况');
       expect(wrapper.text()).not.toContain('正在加载日志...');
-      // No "Logs" label in the stats section (the kebab menu "Logs" item is separate)
+      // No "日志" label in the stats section (the kebab menu "日志" item is separate)
       const logsHeaders = wrapper.findAll('p').filter((p) => p.text() === '日志');
       expect(logsHeaders.length).toBe(0);
     });
@@ -665,7 +742,7 @@ describe('ContainerCard', () => {
       expect(wrapper.text()).toContain('暂无可用日志。');
     });
 
-    it('shows a "Logs" header label in the panel', async () => {
+    it('shows a "日志" header label in the panel', async () => {
       const wrapper = await mountExpandedListCard({ enableLogs: true });
 
       const logsHeaders = wrapper.findAll('p').filter((p) => p.text() === '日志');
@@ -1004,7 +1081,7 @@ describe('ContainerCard', () => {
    * removes and recreates it. The entry must therefore appear on exactly the
    * containers that need it and on no others.
    */
-  describe('Adopt into Unraid', () => {
+  describe('纳入 Unraid 管理', () => {
     async function menuLabels(container: Partial<Container>) {
       const wrapper = mountCard(container);
       return await allMenuLabels(wrapper);
@@ -1122,14 +1199,22 @@ describe('ContainerCard', () => {
       return wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim().startsWith(label));
     }
 
+    // Edit is a top quick action when it can run (a template or a compose
+    // file), and sits under Actions, disabled, when it cannot.
+    async function findEditEntry(wrapper: ReturnType<typeof mountCard>) {
+      await openKebab(wrapper);
+      if (!findEntry(wrapper, '编辑')) await openSubmenu(wrapper, '操作');
+      return findEntry(wrapper, '编辑');
+    }
+
     // Most tests here only need the entry. A test that also asserts on the
     // emitted event mounts through mountCard directly, so the setup stays in
     // one place rather than drifting between two copies.
     async function menuEntry(container: Partial<Container>, label: string, enableAdopt = true) {
       const wrapper = mountCard(container, enableAdopt);
 
-      // Edit lives under Actions; the autostart entries have their own submenu.
-      await openSubmenu(wrapper, label === '编辑' ? '操作' : '自动启动');
+      if (label === '编辑') return findEditEntry(wrapper);
+      await openSubmenu(wrapper, '自动启动');
       return findEntry(wrapper, label);
     }
 
@@ -1164,8 +1249,7 @@ describe('ContainerCard', () => {
         labels: { 'com.docker.compose.project': 'db-stack' },
       });
 
-      await openSubmenu(wrapper, '操作');
-      await findEntry(wrapper, '编辑')!.trigger('click');
+      await (await findEditEntry(wrapper))!.trigger('click');
 
       // The project name, not the container name: the editor is keyed by stack.
       expect(wrapper.emitted('edit-compose')).toEqual([['db-stack']]);
@@ -1235,14 +1319,14 @@ describe('ContainerCard', () => {
     });
   });
 
-  describe('Force Update', () => {
-    it('shows Force Update in the kebab menu when there is no update available', async () => {
+  describe('强制更新', () => {
+    it('shows 强制更新 in the kebab menu when there is no update available', async () => {
       const wrapper = mountCard();
       const labels = await allMenuLabels(wrapper);
       expect(labels).toContain('强制更新');
     });
 
-    it('hides Force Update when an update is already available', async () => {
+    it('hides 强制更新 when an update is already available', async () => {
       // Configure the stores on a shared pinia BEFORE mounting, mirroring the
       // pattern in the "inline logs panel" tests above — mutating a store
       // fetched after mountCard() would touch a different pinia instance.
@@ -1274,13 +1358,13 @@ describe('ContainerCard', () => {
       expect(labels).not.toContain('强制更新');
     });
 
-    it('hides Force Update for a compose-labelled container', async () => {
+    it('hides 强制更新 for a compose-labelled container', async () => {
       const wrapper = mountCard({ labels: { 'com.docker.compose.project': 'db-stack' } });
       const labels = await allMenuLabels(wrapper);
       expect(labels).not.toContain('强制更新');
     });
 
-    it('confirming Force Update emits pull with force: true and the container id', async () => {
+    it('confirming 强制更新 emits pull with force: true and the container id', async () => {
       const wrapper = mountCard({ id: 'force-1', name: 'my-app', image: 'nginx:latest', managed: 'dockerman' });
       await openSubmenu(wrapper, '操作');      const item = wrapper.findAll('.kebab-menu-item').find((el) => el.text().trim() === '强制更新')!;
       await item.trigger('click');
@@ -1444,5 +1528,37 @@ describe('ContainerCard – crashed', () => {
     const wrapper = mountCard({ state: 'exited', status: 'Exited (0) 2 days ago' });
     const line = wrapper.findAll('span').find((s) => s.text() === '已退出 (0) 2 天前');
     expect(line?.classes()).not.toContain('text-error');
+  });
+});
+
+describe('ContainerCard remove dialog and schedules (#62)', () => {
+  async function openRemove(count: number) {
+    const wrapper = mountCard({ state: 'exited', name: 'test-app' });
+    const schedules = useScheduleStore();
+    schedules.schedules = Array.from({ length: count }, (_, i) => makeSchedule({ id: i + 1, target_id: 'test-app' }))
+      .concat([makeSchedule({ id: 99, target_id: 'other' }), makeSchedule({ id: 98, target_type: 'stack', target_id: 'test-app' })]);
+    await wrapper.findAll('button[title="Remove"]')[0]!.trigger('click');
+    return wrapper;
+  }
+
+  it('offers "Also delete N schedules" only when the container has schedules', async () => {
+    const setup = createPinia();
+    setActivePinia(setup);
+    const some = await openRemove(2);
+    expect(some.findComponent(ConfirmModal).props('secondCheckboxLabel')).toBe('同时删除 2 个计划任务');
+
+    setActivePinia(createPinia());
+    const one = await openRemove(1);
+    expect(one.findComponent(ConfirmModal).props('secondCheckboxLabel')).toBe('同时删除 1 个计划任务');
+
+    setActivePinia(createPinia());
+    const none = await openRemove(0);
+    expect(none.findComponent(ConfirmModal).props('secondCheckboxLabel')).toBeUndefined();
+  });
+
+  it('emits remove with the schedule flag from the dialog', async () => {
+    const wrapper = await openRemove(2);
+    wrapper.findComponent(ConfirmModal).vm.$emit('confirm', false, true);
+    expect(wrapper.emitted('remove')![0]).toEqual([expect.any(String), false, true]);
   });
 });
